@@ -135,7 +135,14 @@ function turIcon(name) {
 function cleanTur(name) { return String(name || '').replace(/^[^\wА-Яа-яЁёʻʼ'’]+/u, '').trim() || String(name || ''); }
 function haptic(kind) { try { if (tg && tg.HapticFeedback) { if (kind === 'ok' || kind === 'err') tg.HapticFeedback.notificationOccurred(kind === 'ok' ? 'success' : 'error'); else tg.HapticFeedback.selectionChanged(); } } catch (e) {} }
 function confirmBox(text, cb) { if (inTg && tg.showConfirm) tg.showConfirm(text, function (ok) { if (ok) cb(); }); else if (window.confirm(text)) cb(); }
+var viewOnly = !!(inTg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
 function send(obj) {
+  if (viewOnly) {
+    haptic('err');
+    var t = 'Bu yerdan faqat ko\'rish mumkin. Amal uchun ilovani pastdagi 📱 tugmadan oching (yozish qatoridagi ⌘ belgisi).';
+    if (tg.showAlert) tg.showAlert(t); else alert(t);
+    return;
+  }
   haptic('ok');
   var s = JSON.stringify(obj);
   if (inTg && tg.sendData) { tg.sendData(s); return; }
@@ -212,8 +219,11 @@ function statusPill(color, bg, ln, text) {
   return h('span', { class: 'pill', style: 'color:' + color + ';background:' + bg + ';border-color:' + ln }, h('span', { class: 'dot', style: 'background:' + color }), text);
 }
 function freshness() {
-  return h('button', { class: 'noprint', onclick: function () { send({ a: 'yangila' }); }, style: 'background:none;border:none;color:var(--mut2);font-size:12px;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px' },
-    ic('refresh', 14), (D.demo ? 'Namuna ma\'lumot' : 'Holat ' + D.t + ' dagi') + ' · yangilash');
+  return h('div', { class: 'noprint', style: 'display:flex;flex-direction:column;align-items:center;gap:2px' },
+    h('button', { onclick: function () { send({ a: 'menyu' }); }, style: 'background:none;border:1px solid var(--line);border-radius:12px;color:var(--tx2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 16px' },
+      ic('grid', 16), 'Boshqa buyruqlar'),
+    h('button', { onclick: function () { send({ a: 'yangila' }); }, style: 'background:none;border:none;color:var(--mut2);font-size:12px;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px' },
+      ic('refresh', 14), (D.demo ? 'Namuna ma\'lumot' : 'Holat ' + D.t + ' dagi') + ' · yangilash'));
 }
 var HOL = {
   yangi: ['Navbatda', 'var(--org)', 'var(--orgbg)', 'var(--orgln)'], tayinlandi: ['Texnikka berildi', 'var(--acc2)', 'var(--accbg)', 'var(--accln)'],
@@ -647,6 +657,8 @@ function render() {
   else if (v === 'rahbar') out = vRahbar();
   else if (v === 'stiker') out = vStiker();
   else out = vBosh();
+  if (viewOnly) app.insertBefore(h('div', { class: 'noprint', style: 'font-size:12.5px;color:var(--amb);background:var(--ambbg);border:1px solid var(--ambln);border-radius:12px;padding:8px 12px;text-align:center' },
+    'Ko\'rish rejimi · amallar uchun pastdagi 📱 tugmadan oching'), null);
   add(app, out);
   if (inTg && tg.BackButton) { if (S.stack.length) tg.BackButton.show(); else tg.BackButton.hide(); }
 }

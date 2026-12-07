@@ -40,6 +40,21 @@ h1{margin:0;font-size:30px;font-weight:700;line-height:1.1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{height:38px;padding:0 14px;border-radius:19px;font-size:13.5px;font-weight:500;background:var(--card);border:1px solid var(--line);color:var(--tx2)}
 .chip.on{background:var(--chip);border-color:var(--chip);color:var(--chiptx)}
+.xg{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.xg::-webkit-scrollbar{display:none}
+.xb{flex:none;height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.xb small{font-size:11.5px;font-weight:500;color:var(--mut)}
+.xb.on{border-color:var(--acc);background:var(--chip);color:var(--chiptx)}
+.xb.on small{color:var(--chiptx)}
+.sg6{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:186px;overflow-y:auto}
+.st{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;font-weight:600}
+.st.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.xr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px}
+.xr .nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stp button{width:34px;height:34px;border:none;background:var(--bg);color:var(--acc2);font-size:18px;font-weight:600}
+.stp input{width:44px;height:34px;border:none;text-align:center;background:var(--card);color:var(--tx);font-size:14px;font-weight:600;-moz-appearance:textfield}
+.stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.xdel{width:30px;height:30px;border:none;border-radius:8px;background:transparent;color:var(--mut);font-size:16px}
 .inp{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font-size:15px;width:100%;outline:none}
 textarea.inp{height:64px;padding:12px 14px;resize:none}
 .inp:focus{border-color:var(--acc)}
@@ -219,7 +234,8 @@ function readData() {
 function demo(v) {
   var cfg = { tur: ['💻 Kompyuter', '🌐 Internet / tarmoq', '🎧 Garnitura', '📞 Telefon / Protey', '🖨 Printer', '❓ Boshqa'], q: ['1-qavat', '2-qavat', '3-qavat', '4-qavat'],
     tm: { '💻 Kompyuter': ['Yonmayapti', 'Qotib qoldi', 'Sekin ishlayapti', 'Monitor ishlamayapti'], '🌐 Internet / tarmoq': ["Internet yo'q", 'Juda sekin'] } };
-  var base = { demo: 1, b: 'Namuna', t: '14:10', bot: 'cm_texyordam2_bot', tel: '', bosh: 2, ish: 3, nav: 0, tun: 0 };
+  var xon = [[['Katta zal', 1, 14], ['204-xona', 15, 26], ['205-xona', 27, 40], ['Server xonasi', 0, 0]], [['Umumiy zal', 1, 30]], [], []];
+  var base = { demo: 1, xon: xon, b: 'Namuna', t: '14:10', bot: 'cm_texyordam2_bot', tel: '', bosh: 2, ish: 3, nav: 0, tun: 0 };
   if (v === 'texnik') return Object.assign(base, { v: 'texnik', u: 'Namuna texnik', ishda: 1, nav: 1,
     ish: { id: 43, h: 'jarayonda', ty: '💻 Kompyuter', jy: '2-qavat, 15-joy', iz: 'Qotib qoldi', us: 'Namuna xodim', ys: '14:02', tv: '14:03', qv: '14:05', min: 7 },
     nv: [{ id: 44, ty: '🌐 Internet / tarmoq', jy: '3-qavat, 8-joy', k: 6 }], tox: [],
@@ -232,18 +248,34 @@ function demo(v) {
     tx: [{ n: 'Texnik 1', s: 'bosh', bu: 4, r: 4.8, oy: 26, v: 14 }, { n: 'Texnik 2', s: 'band', j: 41, bu: 3, r: 4.5, oy: 24, v: 22 }, { n: 'Texnik 3', s: 'yoq', bu: 2, r: 0, oy: 16, v: 31 }],
     hm: [[3,4,2,1,1,2,1,1,0,1,0,0],[3,3,2,1,1,1,2,1,1,0,0,0],[2,2,1,1,0,1,1,1,0,1,0,0],[1,2,1,1,1,1,0,1,1,0,0,0],[1,2,2,1,1,0,1,1,0,0,0,0],[0,1,1,0,0,1,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,0,0,0,0]],
     top: { n: 'Texnik 1', oy: 'Noyabr', c: 78, v: 14, r: 4.8 }, tez: { n: 'Texnik 1', v: 14 }, jl: [['2-qavat, 15-joy', 5, '💻 Kompyuter'], ['3-qavat, 8-joy', 3, '🌐 Internet / tarmoq']], q: cfg.q });
-  return Object.assign(base, { v: 'xodim', u: 'Namuna', cfg: cfg, oj: [1, '15-joy', 0],
+  return Object.assign(base, { v: 'xodim', u: 'Namuna', cfg: cfg, oj: [0, '204-xona, 21-joy', 0],
     fa: { id: 43, h: 'jarayonda', ty: '💻 Kompyuter', jy: '2-qavat, 15-joy', iz: 'Qotib qoldi', tx: 'Texnik 1', txr: 4.8, ys: '14:02', tv: '14:03', qv: '14:05', bv: '', hal: 0, o: 0, k: 0 },
     ox: [{ id: 38, ty: '🎧 Garnitura', s: '03.12', h: 'bajarildi', r: 5 }, { id: 31, ty: '🌐 Internet / tarmoq', s: '28.11', h: 'bajarildi', r: 4 }] });
 }
 var D = API ? { v: 'yuklash' } : readData();
 
 // ---------- holat va navigatsiya
-var S = { view: null, stack: [], sel: { t: -1, q: -1, j: '', p: '', i: '', m: 0 }, err: '', ok: true, rate: 5, tags: {}, per: 0, tab: 'panel', stk: { q: 0, from: 1, to: 20 } };
+var S = { view: null, stack: [], sel: { t: -1, q: -1, j: '', x: '', s: 0, p: '', i: '', m: 0 }, err: '', ok: true, rate: 5, tags: {}, per: 0, tab: 'panel', stk: { q: 0, from: 1, to: 20 } };
 function go(v) { S.stack.push(S.view); S.view = v; S.err = ''; render(); window.scrollTo(0, 0); }
 function back() { S.view = S.stack.pop() || root(); S.err = ''; render(); window.scrollTo(0, 0); }
+function xonalarQ(qi) { return (D.xon && D.xon[qi]) || []; }
+function joyniQoy(qi, txt) {
+  var sel = S.sel; sel.q = qi; sel.x = ''; sel.s = 0; sel.j = '';
+  txt = String(txt || '');
+  var xs = xonalarQ(qi), best = '';
+  xs.forEach(function (x) { if ((txt === x[0] || txt.indexOf(x[0] + ',') === 0) && x[0].length > best.length) best = x[0]; });
+  if (best) {
+    sel.x = best;
+    var m = txt.slice(best.length).match(/(\d{1,3})-joy/);
+    if (m) sel.s = parseInt(m[1], 10);
+  } else sel.j = txt;
+}
+function joyMatni(sel) {
+  var t = sel.x ? sel.x + (sel.s ? ', ' + sel.s + '-joy' : (sel.j ? ', ' + sel.j : '')) : (sel.j || '');
+  return t.replace(/\s+/g, ' ').trim().slice(0, 40);
+}
 function root() { return D.v === 'texnik' ? 'texnik' : D.v === 'rahbar' ? 'rahbar' : D.v === 'stiker' ? 'stiker' : 'bosh'; }
-function initState() { S.stack = []; S.view = root(); if (D.oj) { S.sel.q = D.oj[0]; S.sel.j = D.oj[1] || ''; } if (D.stk) Object.assign(S.stk, D.stk); }
+function initState() { S.stack = []; S.view = root(); if (D.oj) joyniQoy(D.oj[0], D.oj[1] || ''); if (D.stk) Object.assign(S.stk, D.stk); }
 initState();
 
 var mainFn = null, backFn = function () { back(); };
@@ -334,12 +366,16 @@ function vBosh() {
 function scanQr() {
   if (!(inTg && tg.showScanQrPopup)) { alert('QR skanerlash faqat telefondagi Telegram ichida ishlaydi.'); return; }
   tg.showScanQrPopup({ text: 'Stoldagi QR stikerni skanerlang' }, function (txt) {
-    var m = String(txt || '').match(/start=([jx])_(\d+)_([A-Za-z0-9_\-]{1,60})/);
+    var m = String(txt || '').match(/start=([jxs])_(\d+)_([A-Za-z0-9_\-]{1,60})/);
     if (!m) { haptic('err'); return false; }
-    var nom = m[3];
-    if (m[1] === 'x') { try { nom = unb64str(m[3]); } catch (e) { haptic('err'); return false; } }
-    else if (/^\d+$/.test(nom)) nom += '-joy';
-    S.sel.q = parseInt(m[2], 10); S.sel.j = nom.slice(0, 40); S.qr = 1; haptic('ok');
+    var qi = parseInt(m[2], 10), sel = S.sel;
+    sel.x = ''; sel.s = 0; sel.j = ''; sel.q = qi;
+    try {
+      if (m[1] === 's') { var ms = m[3].match(/^(\d{1,3})_(.+)$/); if (!ms) throw 0; sel.x = unb64str(ms[2]).slice(0, 30); sel.s = parseInt(ms[1], 10); }
+      else if (m[1] === 'x') sel.x = unb64str(m[3]).slice(0, 30);
+      else sel.j = (/^\d+$/.test(m[3]) ? m[3] + '-joy' : m[3]).slice(0, 40);
+    } catch (e) { haptic('err'); return false; }
+    S.qr = 1; haptic('ok');
     setTimeout(function () { go('chaqir'); }, 50);
     return true;
   });
@@ -365,13 +401,36 @@ function vChaqir() {
       h('span', { class: 'ico', style: 'background:' + col + '22;color:' + col }, ic(turIcon(t), 22)), h('span', { style: 'font-size:13px;font-weight:600' }, cleanTur(t)));
   });
   out.push(h('div', { class: 'grid', style: 'grid-template-columns:repeat(3,1fr)' }, tiles));
-  var floors = c.q.map(function (q, i) { return h('button', { class: sel.q === i ? 'on' : '', 'aria-pressed': sel.q === i ? 'true' : 'false', onclick: function () { haptic(); sel.q = i; S.err = ''; render(); } }, q); });
-  var joy = h('input', { class: 'inp', id: 'joy', value: sel.j, placeholder: 'Joy yoki xona raqami, masalan 15', maxlength: '40', oninput: function (e) { sel.j = e.target.value; } });
-  out.push(h('div', { class: 'col' },
-    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'lbl' }, 'Qayerdasiz'),
+  var floors = c.q.map(function (q, i) { return h('button', { class: sel.q === i ? 'on' : '', 'aria-pressed': sel.q === i ? 'true' : 'false', onclick: function () { haptic(); if (sel.q !== i) { sel.x = ''; sel.s = 0; } sel.q = i; S.err = ''; render(); } }, q); });
+  var locCol = [h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'lbl' }, 'Qayerdasiz'),
       (S.qr || (D.oj && D.oj[2])) ? h('span', { style: 'font-size:11.5px;font-weight:600;color:#2DD4BF;background:#2DD4BF1A;border:1px solid #2DD4BF55;padding:3px 8px;border-radius:10px' }, 'QR\'dan to\'ldirildi') : null),
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Qavat', style: 'grid-template-columns:repeat(' + Math.min(c.q.length, 4) + ',1fr)' }, floors),
-    h('label', { for: 'joy', class: 'sr' }, 'Joy raqami'), joy));
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Qavat', style: 'grid-template-columns:repeat(' + Math.min(c.q.length, 4) + ',1fr)' }, floors)];
+  var xs = sel.q >= 0 ? xonalarQ(sel.q).slice() : [];
+  if (sel.x && !xs.some(function (x) { return x[0] === sel.x; })) xs.unshift([sel.x, 0, 0]);
+  if (xs.length) {
+    locCol.push(h('span', { class: 'small mut' }, 'Xona — bosib tanlang'));
+    locCol.push(h('div', { class: 'xg', role: 'group', 'aria-label': 'Xona' }, xs.map(function (x) {
+      var on = sel.x === x[0];
+      return h('button', { class: 'xb' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { haptic(); sel.x = on ? '' : x[0]; sel.s = 0; S.err = ''; render(); } },
+        x[0], h('small', null, !x[1] ? 'joysiz' : x[1] === x[2] ? x[1] + '-joy' : x[1] + '–' + x[2]));
+    })));
+    var cur = sel.x ? xs.filter(function (x) { return x[0] === sel.x; })[0] : null;
+    if (cur && cur[1]) {
+      var seats = [];
+      for (var n = cur[1]; n <= cur[2]; n++) (function (n) {
+        seats.push(h('button', { class: 'st' + (sel.s === n ? ' on' : ''), 'aria-pressed': sel.s === n ? 'true' : 'false', onclick: function () { haptic(); sel.s = sel.s === n ? 0 : n; render(); } }, String(n)));
+      })(n);
+      locCol.push(h('span', { class: 'small mut' }, 'Joy raqami — bosing'));
+      locCol.push(h('div', { class: 'sg6', role: 'group', 'aria-label': 'Joy raqami' }, seats));
+    } else if (cur && sel.s) locCol.push(h('span', { class: 'small mut' }, sel.s + '-joy'));
+  }
+  if (!sel.x || !xs.some(function (x) { return x[0] === sel.x && x[1]; })) {
+    locCol.push(h('label', { for: 'joy', class: 'sr' }, 'Joy raqami'));
+    locCol.push(h('input', { class: 'inp', id: 'joy', value: sel.j, maxlength: '40',
+      placeholder: sel.x ? 'Aniq joy (ixtiyoriy), masalan deraza yonida' : xs.length ? 'Ro\'yxatda yo\'q bo\'lsa — joy yoki xonani yozing' : 'Joy yoki xona raqami, masalan 15',
+      oninput: function (e) { sel.j = e.target.value; } }));
+  }
+  out.push(h('div', { class: 'col' }, locCol));
   if (sel.t >= 0) {
     var tm = (c.tm && c.tm[c.tur[sel.t]]) || [];
     var col2 = [h('span', { class: 'lbl' }, 'Muammo nima?')];
@@ -388,7 +447,7 @@ function vChaqir() {
   if (sel.t >= 0) out.push(h('div', { class: 'card row', style: 'border:1px solid var(--line)' },
     h('span', { class: 'ico', style: 'background:' + TCOL[sel.t % TCOL.length] + '22;color:' + TCOL[sel.t % TCOL.length] }, ic(turIcon(c.tur[sel.t]), 18)),
     h('div', { class: 'col', style: 'gap:2px;min-width:0' }, h('span', { style: 'font-size:14.5px;font-weight:600' }, cleanTur(c.tur[sel.t]) + (sel.p ? ' · ' + sel.p : '')),
-      h('span', { class: 'small mut' }, sel.q >= 0 ? c.q[sel.q] + (sel.j ? ', ' + sel.j : '') : 'Qavatni tanlang'))));
+      h('span', { class: 'small mut' }, sel.q >= 0 ? c.q[sel.q] + (joyMatni(sel) ? ', ' + joyMatni(sel) : '') : 'Qavatni tanlang'))));
   if (!setMain(D.tun ? 'ARIZANI NAVBATGA QO\'YISH' : 'TEXNIK CHAQIRISH', submitAriza)) out.push(h('button', { class: 'btn', onclick: submitAriza }, D.tun ? 'Arizani navbatga qo\'yish' : 'Texnik chaqirish', ic('arrow', 18)));
   return out;
 }
@@ -396,7 +455,7 @@ function submitAriza() {
   var sel = S.sel;
   if (sel.t < 0) { S.err = 'Avval muammo turini tanlang'; haptic('err'); render(); return; }
   if (sel.q < 0) { S.err = 'Qavatni tanlang'; haptic('err'); render(); return; }
-  send({ a: 'ariza', t: sel.t, q: sel.q, j: (sel.j || '').trim().slice(0, 40), p: sel.p, i: (sel.i || '').trim().slice(0, 200), m: sel.m ? 1 : 0 });
+  send({ a: 'ariza', t: sel.t, q: sel.q, j: joyMatni(sel), p: sel.p, i: (sel.i || '').trim().slice(0, 200), m: sel.m ? 1 : 0 });
 }
 
 // ---------- XODIM: kuzatish
@@ -664,40 +723,92 @@ function rJoy() {
 }
 
 // ---------- QR STIKER (admin)
+function xonaNom(x) {
+  x = String(x || '').replace(/\s+/g, ' ').trim();
+  while (new TextEncoder().encode(x).length > 30) x = x.slice(0, -1).trim();
+  return x;
+}
+function stkEd(k) {
+  k.ed = k.ed || {};
+  if (!k.ed[k.q]) k.ed[k.q] = xonalarQ(k.q).map(function (x) { return [x[0], x[1], x[2]]; });
+  return k.ed[k.q];
+}
+function stkOff(k) { k.off = k.off || {}; k.off[k.q] = k.off[k.q] || {}; return k.off[k.q]; }
 function vStiker() {
   var qs = D.q || ['1-qavat'], k = S.stk;
-  var xona = k.mode === 'xona';
-  var inputs = xona
-    ? h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Xona nomlari — vergul bilan (har biri 30 belgigacha)'),
-        h('textarea', { class: 'inp', style: 'height:84px', placeholder: '204-xona, Server xonasi, Oshxona, Majlislar zali', maxlength: '600',
-          oninput: function (e) { k.xonalar = e.target.value; } }, k.xonalar || ''))
-    : h('div', { class: 'grid', style: 'grid-template-columns:1fr 1fr' },
-        h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Joy raqami: dan'), h('input', { class: 'inp', type: 'number', min: '1', max: '999', value: k.from, oninput: function (e) { k.from = parseInt(e.target.value, 10) || 1; } })),
-        h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'gacha'), h('input', { class: 'inp', type: 'number', min: '1', max: '999', value: k.to, oninput: function (e) { k.to = parseInt(e.target.value, 10) || 1; } })));
-  var out = [h('div', { class: 'noprint col' }, backLink(), header('Har bir joy va xona uchun', 'QR stikerlar'),
+  var xona = k.mode === 'xona', chop = D.v === 'stiker';
+  var head = [backLink(), header('Har bir joy va xona uchun', 'QR stikerlar'),
     h('div', { class: 'seg', style: 'grid-template-columns:1fr 1fr' },
       h('button', { class: xona ? '' : 'on', onclick: function () { k.mode = 'joy'; render(); } }, 'Joy raqamlari'),
       h('button', { class: xona ? 'on' : '', onclick: function () { k.mode = 'xona'; render(); } }, 'Xonalar')),
-    h('div', { class: 'seg', style: 'grid-template-columns:repeat(' + Math.min(qs.length, 4) + ',1fr)' }, qs.map(function (q, i) { return h('button', { class: k.q === i ? 'on' : '', onclick: function () { k.q = i; render(); } }, q); })),
-    inputs,
-    h('button', { class: 'btn2', onclick: function () { render(); } }, 'Stikerlarni yangilash'),
-    h('button', { class: 'btn', onclick: function () { if (inTg) tg.openLink(location.origin + location.pathname + '#d=' + b64({ v: 'stiker', bot: D.bot, q: D.q, b: D.b, stk: k })); else window.print(); } }, ic(inTg ? 'ext' : 'print', 18), inTg ? 'Brauzerda ochib chop etish' : 'Chop etish'),
-    !D.bot ? h('span', { class: 'err' }, 'Bot nomi noma\'lum — botni qayta ishga tushiring') : null)];
-  var items = [];
+    h('div', { class: 'seg', style: 'grid-template-columns:repeat(' + Math.min(qs.length, 4) + ',1fr)' }, qs.map(function (q, i) { return h('button', { class: k.q === i ? 'on' : '', onclick: function () { k.q = i; render(); } }, q); }))];
+  var items = [], ctrl = [];
   if (xona) {
-    String(k.xonalar || '').split(',').forEach(function (x) {
-      x = x.replace(/\s+/g, ' ').trim();
-      if (!x) return;
-      while (new TextEncoder().encode(x).length > 30) x = x.slice(0, -1);
-      items.push({ nom: x, url: 'https://t.me/' + D.bot + '?start=x_' + k.q + '_' + b64str(x) });
+    var ed = stkEd(k), off = stkOff(k);
+    if (!chop) {
+      var f = k.f = k.f || { n: '', d: '', g: '' };
+      var add = function () {
+        var nom = xonaNom(f.n), d = parseInt(f.d, 10) || 0, g = parseInt(f.g, 10) || 0;
+        if (!nom) { toast('Xona raqamini yozing', true); return; }
+        if (ed.some(function (x) { return x[0].toLowerCase() === nom.toLowerCase(); })) { toast('Bu xona allaqachon bor', true); return; }
+        if (ed.length >= 40) { toast('Bir qavatda 40 tagacha xona', true); return; }
+        if (d > 0 && g <= 0) g = d;
+        if (g > 0 && d <= 0) d = 1;
+        if (d > g) { var t = d; d = g; g = t; }
+        if (g > 999) { toast('Joy raqami 999 gacha', true); return; }
+        if (g - d >= 200) { toast('Bitta xonada 200 tagacha joy', true); return; }
+        ed.push([nom, d, g]); k.f = { n: '', d: g ? String(g + 1) : '', g: '' }; haptic('ok'); render();
+        var el = document.getElementById('xn'); if (el) el.focus();
+      };
+      ctrl.push(h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Xona raqami'),
+        h('input', { class: 'inp', id: 'xn', placeholder: '204-xona', maxlength: '40', value: f.n, oninput: function (e) { f.n = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') add(); } })));
+      ctrl.push(h('div', { class: 'grid', style: 'grid-template-columns:1fr 1fr' },
+        h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Nechinchi joydan'),
+          h('input', { class: 'inp', type: 'number', min: '1', max: '999', inputmode: 'numeric', placeholder: '15', value: f.d, oninput: function (e) { f.d = e.target.value; } })),
+        h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Shu joygacha'),
+          h('input', { class: 'inp', type: 'number', min: '1', max: '999', inputmode: 'numeric', placeholder: '26', value: f.g, oninput: function (e) { f.g = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') add(); } }))));
+      ctrl.push(h('span', { class: 'small mut' }, 'Joysiz xona (server, oshxona) uchun joy kataklarini bo\'sh qoldiring'));
+      ctrl.push(h('button', { class: 'btn', onclick: add }, '+ Xonani qo\'shish'));
+      if (ed.length) {
+        ctrl.push(h('span', { class: 'lbl', style: 'margin-top:4px' }, qs[k.q] + ' xonalari'));
+        ed.forEach(function (x, i) {
+          ctrl.push(h('div', { class: 'xr' }, h('span', { class: 'nm' }, x[0]),
+            h('span', { class: 'small mut', style: 'white-space:nowrap' }, !x[1] ? 'joysiz' : x[1] === x[2] ? x[1] + '-joy' : x[1] + '–' + x[2] + ' joy'),
+            h('button', { class: 'xdel', 'aria-label': x[0] + ' — o\'chirish', onclick: function () { ed.splice(i, 1); render(); } }, '✕')));
+        });
+      }
+      var asl = JSON.stringify(xonalarQ(k.q)), ozg = JSON.stringify(ed) !== asl;
+      if (D.adm && (ozg || ed.length)) ctrl.push(h('button', { class: ozg ? 'btn' : 'btn2', onclick: function () { send({ a: 'xonalar', q: k.q, x: ed }); } },
+        ozg ? 'Saqlash — xodimlarga ko\'rinadi' : 'Saqlangan ✓'));
+      if (ozg && !API) ctrl.push(h('span', { class: 'small mut' }, 'Saqlanganda ilova yopiladi — keyin qayta oching.'));
+    }
+    ed.forEach(function (x) {
+      if (off[x[0]]) return;
+      if (x[1]) for (var n = x[1]; n <= x[2]; n++) items.push({ nom: x[0] + ' · ' + n + '-joy', url: 'https://t.me/' + D.bot + '?start=s_' + k.q + '_' + n + '_' + b64str(x[0]) });
+      else items.push({ nom: x[0], url: 'https://t.me/' + D.bot + '?start=x_' + k.q + '_' + b64str(x[0]) });
     });
-    if (!items.length) out.push(h('div', { class: 'card empty noprint' }, 'Yuqoriga xona nomlarini yozing va «Stikerlarni yangilash» ni bosing'));
   } else {
-    var from = Math.max(1, Math.min(k.from, k.to)), to = Math.min(Math.max(k.from, k.to), from + 79);
+    ctrl.push(h('div', { class: 'grid', style: 'grid-template-columns:1fr 1fr' },
+      h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Joy raqami: dan'), h('input', { class: 'inp', type: 'number', min: '1', max: '999', value: k.from, oninput: function (e) { k.from = parseInt(e.target.value, 10) || 1; } })),
+      h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'gacha'), h('input', { class: 'inp', type: 'number', min: '1', max: '999', value: k.to, oninput: function (e) { k.to = parseInt(e.target.value, 10) || 1; } }))));
+    ctrl.push(h('button', { class: 'btn2', onclick: function () { render(); } }, 'Stikerlarni yangilash'));
+    var from = Math.max(1, Math.min(k.from, k.to)), to = Math.min(Math.max(k.from, k.to), from + 199);
     for (var n = from; n <= to; n++) items.push({ nom: n + '-joy', url: 'https://t.me/' + D.bot + '?start=j_' + k.q + '_' + n });
   }
+  var LIM = 200, kop = items.length > LIM;
+  items = items.slice(0, LIM);
+  var pk = { mode: k.mode, q: k.q, from: k.from, to: k.to };
+  if (xona) { pk.ed = {}; pk.ed[k.q] = stkEd(k); pk.off = {}; pk.off[k.q] = stkOff(k); }
+  ctrl.push(h('button', { class: 'btn', onclick: function () {
+    if (!items.length) { toast('Stiker uchun xona tanlanmagan', true); return; }
+    if (inTg) tg.openLink(location.origin + location.pathname + '#d=' + b64({ v: 'stiker', bot: D.bot, q: D.q, b: D.b, stk: pk })); else window.print();
+  } }, ic(inTg ? 'ext' : 'print', 18), (inTg ? 'Brauzerda ochib chop etish' : 'Chop etish') + (items.length ? ' · ' + items.length + ' ta' : '')));
+  if (kop) ctrl.push(h('span', { class: 'err' }, 'Bir martada 200 tagacha stiker — qolganini keyingi marta chiqaring (ba\'zi xonalarni o\'chirib qo\'ying).'));
+  if (!D.bot) ctrl.push(h('span', { class: 'err' }, 'Bot nomi noma\'lum — botni qayta ishga tushiring'));
+  var out = [h('div', { class: 'noprint col' }, head.concat(ctrl))];
+  if (xona && !items.length) out.push(h('div', { class: 'card empty noprint' }, 'Xona raqami va joylarini yozib, «+ Xonani qo\'shish» ni bosing'));
   var grid = h('div', { class: 'stk-grid', style: 'display:flex;flex-wrap:wrap;gap:12px;justify-content:center' });
-  items.slice(0, 80).forEach(function (it) {
+  items.forEach(function (it) {
     var qrBox = h('div', { style: 'width:34mm;height:34mm;display:flex;align-items:center;justify-content:center' });
     qrBox.dataset.url = it.url;
     grid.appendChild(h('div', { class: 'sticker' },

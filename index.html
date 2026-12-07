@@ -153,7 +153,7 @@ function confirmBox(text, cb) { if (inTg && tg.showConfirm) tg.showConfirm(text,
 // API rejimi: sahifa botning o'z serveridan ochilgan (havolada #d= yo'q) — ma'lumot va amallar /api orqali, jonli
 var HAS_HASH = /[#&]d=/.test(location.hash), IS_DEMO = /[?&]demo=/.test(location.search);
 var API = !HAS_HASH && !IS_DEMO && inTg && !!tg.initData;
-var viewOnly = !API && !!(inTg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+var viewOnly = !API && !/[#&]k=1/.test(location.hash) && !!(inTg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
 var CHAT_ACTS = { tugat: 1, uzoq: 1, toxta: 1, menyu: 1, excel: 1, hisobot: 1, vazifa: 1 };
 var ERRS = { auth: 'Imzo tekshiruvdan o\'tmadi. Ilovani yopib, qayta oching.', kop: 'Juda ko\'p so\'rov — bir daqiqa kuting.',
   net: 'Bot bilan aloqa yo\'q. Bot kompyuterda ishlayaptimi?', xato: 'Botda xato yuz berdi. Qayta urinib ko\'ring.' };
@@ -212,7 +212,14 @@ function send(obj) {
   }
   haptic('ok');
   var s = JSON.stringify(obj);
-  if (inTg && tg.sendData) { tg.sendData(s); return; }
+  if (inTg && tg.sendData) {
+    try { tg.sendData(s); } catch (e) {}
+    setTimeout(function () {  // odatda ilova darhol yopiladi; yopilmasa — bu Telegram versiyasi qabul qilmadi
+      var t = 'Telegram\'ning bu versiyasi amalni botga yubormadi. Telefondagi Telegram yoki kompyuterdagi Telegram Desktop dasturidan foydalaning.';
+      try { if (tg.showAlert) tg.showAlert(t); else alert(t); } catch (e) { alert(t); }
+    }, 2500);
+    return;
+  }
   alert('Telegram ichida bu botga yuboriladi:\n' + s);
 }
 

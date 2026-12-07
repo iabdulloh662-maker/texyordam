@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Texnik yordam</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://telegram.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -155,7 +155,8 @@ function haptic(kind) { try { if (tg && tg.HapticFeedback) { if (kind === 'ok' |
 function confirmBox(text, cb) { if (inTg && tg.showConfirm) tg.showConfirm(text, function (ok) { if (ok) cb(); }); else if (window.confirm(text)) cb(); }
 // API rejimi: sahifa botning o'z serveridan ochilgan (havolada #d= yo'q) — ma'lumot va amallar /api orqali, jonli
 var HAS_HASH = /[#&]d=/.test(location.hash), IS_DEMO = /[?&]demo=/.test(location.search);
-var API = !HAS_HASH && !IS_DEMO && inTg && !!tg.initData;
+var MAYBE_API = !HAS_HASH && !IS_DEMO;
+var API = MAYBE_API && inTg && !!tg.initData;
 var viewOnly = !API && !/[#&]k=1/.test(location.hash) && !!(inTg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
 var CHAT_ACTS = { tugat: 1, uzoq: 1, toxta: 1, menyu: 1, excel: 1, hisobot: 1, vazifa: 1 };
 var ERRS = { auth: 'Imzo tekshiruvdan o\'tmadi. Ilovani yopib, qayta oching.', kop: 'Juda ko\'p so\'rov — bir daqiqa kuting.',
@@ -263,7 +264,7 @@ function demo(v) {
     fa: { id: 43, h: 'jarayonda', ty: '💻 Kompyuter', jy: '2-qavat, 15-joy', iz: 'Qotib qoldi', tx: 'Texnik 1', txr: 4.8, ys: '14:02', tv: '14:03', qv: '14:05', bv: '', hal: 0, o: 0, k: 0 },
     ox: [{ id: 38, ty: '🎧 Garnitura', s: '03.12', h: 'bajarildi', r: 5 }, { id: 31, ty: '🌐 Internet / tarmoq', s: '28.11', h: 'bajarildi', r: 4 }] });
 }
-var D = API ? { v: 'yuklash' } : readData();
+var D = (API || (MAYBE_API && !window.Telegram)) ? { v: 'yuklash' } : readData();
 
 // ---------- holat va navigatsiya
 var S = { view: null, stack: [], sel: { t: -1, q: -1, j: '', x: '', s: 0, p: '', i: '', m: 0 }, err: '', ok: true, rate: 5, tags: {}, per: 0, tab: 'panel', stk: { q: 0, from: 1, to: 20 } };
@@ -723,7 +724,7 @@ function rOdam() {
   if (o.v === 'bulk') return odBulk();
   if (o.v === 'inv') return odInv();
   if (o.v === 'user') return odUser();
-  var out = [header(D.od ? D.od.length + ' ta hisob' : 'Hisoblar', 'Odamlar')];
+  var out = [header(D.od ? (D.odn || D.od.length) + ' ta hisob' : 'Hisoblar', 'Odamlar')];
   out.push(h('div', { class: 'grid', style: 'grid-template-columns:repeat(3,1fr);gap:8px' },
     [['one', 'userplus', 'Bitta'], ['bulk', 'users', 'Ro\'yxat bilan'], ['inv', 'link', 'Havola']].map(function (b) {
       return h('button', { class: 'btn2', style: 'flex-direction:column;gap:4px;height:auto;padding:10px 4px;font-size:13px', onclick: function () { haptic(); o.v = b[0]; render(); } }, ic(b[1], 20, 'var(--acc2)'), b[2]);
@@ -742,7 +743,11 @@ function rOdam() {
   })));
   var q = o.q.toLowerCase();
   var L = D.od.filter(function (x) { return (o.f === 'all' || x[2] === o.f) && (x[0] + ' ' + x[1]).toLowerCase().indexOf(q) >= 0; });
-  if (!L.length) out.push(h('div', { class: 'card empty' }, 'Hech kim topilmadi'));
+  var qisman = D.odn && D.od.length < D.odn;
+  if (!L.length) out.push(h('div', { class: 'card empty' }, qisman ? 'Bu yerda topilmadi — pastdagi «Chatda qidirish» ni bosing' : 'Hech kim topilmadi'));
+  if (qisman) out.push(h('div', { class: 'card col', style: 'gap:8px' },
+    h('span', { class: 'small mut' }, 'Ilovaga ' + D.odn + ' tadan ' + D.od.length + ' tasi sig\'di. Qolganini ism yozib qidiring — natija chatda chiqadi.'),
+    h('button', { class: 'btn2', onclick: function () { if (ismT(o.q).length < 2) { toast('Yuqoriga kamida 2 harf yozing', true); return; } send({ a: 'od_qidir', q: ismT(o.q) }); } }, ic('search', 18), 'Chatda qidirish')));
   L.forEach(function (x) {
     out.push(h('button', { class: 'card row', style: 'border:none;text-align:left;color:var(--tx);gap:12px;padding:12px 14px;border-radius:16px', onclick: function () { haptic(); o.sel = x[1]; o.v = 'user'; render(); } },
       odAv(x, 38), h('div', { class: 'col', style: 'gap:1px;flex:1;min-width:0' }, h('span', { style: 'font-size:14.5px;font-weight:600' }, x[0]), h('span', { class: 'small mut' }, x[1] + ' · ' + RN[x[2]])),
@@ -825,7 +830,7 @@ function odInv() {
         h('button', { class: 'btn2', onclick: function () { send({ a: 'od_havola_bekor', l: D.hv[0] }); } }, 'Bekor qilish'))));
     loadQr(function () { box.textContent = ''; new window.QRCode(box, { text: url, width: 134, height: 134, correctLevel: window.QRCode.CorrectLevel.M }); });
   }
-  out.push(h('span', { class: 'small mut' }, 'Faqat xodim roli uchun. Havola chatga ham keladi — uni xodimga yuboring yoki QR\'ni ko\'rsating.'));
+  out.push(h('span', { class: 'small mut' }, 'Faqat xodim roli uchun. ' + (API ? 'Havola chatga ham keladi — uni xodimga yuboring yoki QR\'ni ko\'rsating.' : 'Xodimni bosing — havola chatga keladi (ilova yopiladi), uni xodimga yuboring.')));
   if (!D.od) {
     out.push(h('div', { class: 'card small mut' }, 'Eski usulda: «Odamlar» → qidirish → chatdagi odam kartasidagi «🔗 Taklif havolasi» tugmasi.'));
     return out;
@@ -1039,6 +1044,38 @@ function render() {
   add(app, out);
   if (inTg && tg.BackButton) { if (S.stack.length) tg.BackButton.show(); else tg.BackButton.hide(); }
 }
+// Telegram skripti sahifani to'xtatmasin: avval ekran chiziladi, skript orqada yuklanadi.
+// Avval ilova bilan bir joydagi nusxa (tez), bo'lmasa — telegram.org.
+function tgYukla(cb) {
+  if (window.Telegram && window.Telegram.WebApp) { cb(); return; }
+  var urin = 0, tayyor = false;
+  var tugat = function () { if (!tayyor) { tayyor = true; cb(); } };
+  var qosh = function (src) {
+    var sc = document.createElement('script'); sc.src = src;
+    sc.onload = tugat;
+    sc.onerror = function () { if (!urin++) qosh('https://telegram.org/js/telegram-web-app.js'); else tugat(); };
+    document.head.appendChild(sc);
+  };
+  qosh('telegram-web-app.js');
+  setTimeout(tugat, 15000);
+}
+function tgTayyor() {
+  tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined) ? window.Telegram.WebApp : null;
+  inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+  API = MAYBE_API && inTg && !!tg.initData;
+  viewOnly = !API && !/[#&]k=1/.test(location.hash) && !!(inTg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+  if (MAYBE_API && !API && D.v === 'yuklash') { D = readData(); initState(); }
+  tgSozla();
+  render();
+  if (API) refresh();
+}
+// Telegram mavzusini skriptsiz ham bilish (havola oxiridagi tgWebAppThemeParams)
+try {
+  var tp = decodeURIComponent((location.hash.match(/tgWebAppThemeParams=([^&]+)/) || [])[1] || '');
+  var bgc = (tp.match(/"bg_color"\s*:\s*"#([0-9a-fA-F]{6})"/) || [])[1];
+  if (bgc && parseInt(bgc.slice(0, 2), 16) + parseInt(bgc.slice(2, 4), 16) + parseInt(bgc.slice(4, 6), 16) > 450) document.documentElement.classList.add('light');
+} catch (e) {}
+function tgSozla() {
 if (inTg) {
   tg.ready(); tg.expand();
   try { tg.setHeaderColor(tg.colorScheme === 'light' ? '#F4F6F9' : '#0E141B'); tg.setBackgroundColor(tg.colorScheme === 'light' ? '#F4F6F9' : '#0E141B'); } catch (e) {}
@@ -1046,8 +1083,9 @@ if (inTg) {
   tg.onEvent('themeChanged', function () { document.documentElement.classList.toggle('light', tg.colorScheme === 'light'); });
 }
 if ((inTg && tg.colorScheme === 'light') || /[?&]light=1/.test(location.search)) document.documentElement.classList.add('light');
+}
 render();
-if (API) refresh();
+tgYukla(tgTayyor);
 })();
 </script>
 </body>

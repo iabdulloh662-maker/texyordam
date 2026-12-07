@@ -119,6 +119,9 @@ var P = {
   play: 'M7 4l12 8-12 8z', grid: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   users: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3', pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   cup: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', refresh: 'M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16M20 21v-5h-5',
+  userplus: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  key: 'M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 8h.01', trash: 'M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3',
+  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   task: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9', print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'
 };
 var NS = 'http://www.w3.org/2000/svg';
@@ -247,7 +250,8 @@ function demo(v) {
     ish: { id: 43, h: 'jarayonda', ty: '💻 Kompyuter', jy: '2-qavat, 15-joy', iz: 'Qotib qoldi', us: 'Namuna xodim', ys: '14:02', tv: '14:03', qv: '14:05', min: 7 },
     nv: [{ id: 44, ty: '🌐 Internet / tarmoq', jy: '3-qavat, 8-joy', k: 6 }], tox: [],
     st: { bugun: 4, baho: 4.8, rahmat: 12, reyting: 1, jami: 3 }, vz: { d: 4, n: 6, kel: 'UPS tekshiruvi · 10-dek' } });
-  if (v === 'rahbar') return Object.assign(base, { v: 'rahbar', u: 'Namuna rahbar', adm: 1,
+  if (v === 'rahbar') return Object.assign(base, { v: 'rahbar', u: 'Administrator', adm: 1, ml: 'admin',
+    od: [['Administrator', 'admin', 'admin', 1, 0], ['Malika Tursunova', 'malika', 'rahbar', 1, 0], ['Sardor Rahimov', 'sardor', 'texnik', 1, 0], ['Ali Valiyev', 'ali.v', 'foydalanuvchi', 1, 0], ['Bobur Karimov', 'bobur.k', 'foydalanuvchi', 0, 1], ['Nilufar Azimova', 'nilufar.a', 'foydalanuvchi', 0, 0], ['Madina Yusupova', 'madina.y', 'foydalanuvchi', 1, 0]],
     p: [{ n: 12, d: 9, avg: 24, r: 4.6, sla: 92, fl: [2, 5, 3, 2], ty: [['💻 Kompyuter', 5], ['🌐 Internet / tarmoq', 3], ['🎧 Garnitura', 2]] },
         { n: 71, d: 66, avg: 27, r: 4.5, sla: 88, fl: [12, 27, 19, 13], ty: [['💻 Kompyuter', 29], ['🌐 Internet / tarmoq', 18], ['🎧 Garnitura', 14]] },
         { n: 214, d: 201, avg: 26, r: 4.6, sla: 90, fl: [38, 81, 55, 40], ty: [['💻 Kompyuter', 81], ['🌐 Internet / tarmoq', 52], ['🎧 Garnitura', 44]] }],
@@ -596,10 +600,12 @@ function vRahbar() {
   if (S.tab === 'panel') out = rPanel();
   else if (S.tab === 'tahlil') out = rTahlil();
   else if (S.tab === 'tex') out = rTex();
+  else if (S.tab === 'odam' && D.adm) out = rOdam();
   else out = rJoy();
   var tabs = [['panel', 'grid', 'Panel'], ['tahlil', 'chart', 'Tahlil'], ['tex', 'users', 'Texniklar'], ['joy', 'pin', 'Joylar']];
+  if (D.adm) tabs.push(['odam', 'userplus', 'Odamlar']);
   out.push(freshness());
-  out.push(h('div', { class: 'tabs noprint' }, tabs.map(function (t) { return h('button', { class: S.tab === t[0] ? 'on' : '', onclick: function () { haptic(); S.tab = t[0]; render(); window.scrollTo(0, 0); } }, ic(t[1], 22), t[2]); })));
+  out.push(h('div', { class: 'tabs noprint', style: 'grid-template-columns:repeat(' + tabs.length + ',1fr)' }, tabs.map(function (t) { return h('button', { class: S.tab === t[0] ? 'on' : '', onclick: function () { haptic(); if (t[0] === 'odam' && S.od) S.od.v = 'list'; S.tab = t[0]; render(); window.scrollTo(0, 0); } }, ic(t[1], 22), t[2]); })));
   setMain(null);
   return out;
 }
@@ -694,6 +700,164 @@ function rTahlil() {
 function tile3(l, v, s, c) {
   return h('div', { class: 'card col', style: 'gap:6px;padding:12px;border-radius:16px' }, h('span', { style: 'font-size:11.5px', class: 'mut2' }, l),
     h('span', { style: 'font-size:14px;font-weight:700;word-break:break-word' }, v), s ? h('span', { style: 'font-size:11.5px;color:' + c }, s) : null);
+}
+// ---------- ODAMLAR (admin)
+var RN = { foydalanuvchi: 'Xodim', texnik: 'Texnik', rahbar: 'Rahbar', admin: 'Admin' };
+var RCOL = { foydalanuvchi: ['#1E3A5F', '#93C5FD'], texnik: ['#3B2F1E', '#FCD34D'], rahbar: ['#2E1F3B', '#D8B4FE'], admin: ['#123B2E', '#6EE7B7'] };
+var KIR = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo', 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': 'o', 'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 's', 'ч': 'ch', 'ш': 'sh', 'ъ': '', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya', 'ы': 'i' };
+function loginTaxmin(ism) {
+  var s = ism.toLowerCase().split('').map(function (c) { return KIR[c] !== undefined ? KIR[c] : c; }).join('').replace(/[ʻʼ'`‘’]/g, '').replace(/[^a-z\s]/g, '').trim().split(/\s+/);
+  return s[0] ? s[0].slice(0, 20) + (s[1] ? '.' + s[1][0] : '') : '—';
+}
+function ismT(x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
+function odAv(o, size) {
+  var c = RCOL[o[2]] || RCOL.foydalanuvchi;
+  return h('span', { style: 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:' + Math.round(size / 2.8) + 'px;background:' + c[0] + ';color:' + c[1] },
+    o[0].split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase());
+}
+function odBack() { return h('button', { style: 'align-self:flex-start;background:none;border:none;color:var(--acc2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px;padding:0;min-height:36px', onclick: function () { S.od.v = 'list'; render(); } }, ic('back', 18), 'Orqaga'); }
+function rOdam() {
+  S.od = S.od || { v: 'list', q: '', f: 'all', sel: '', one: { ism: '', r: 'foydalanuvchi' }, bulk: { txt: '', r: 'foydalanuvchi', force: {}, all: 0 } };
+  var o = S.od;
+  if (o.v === 'one') return odOne();
+  if (o.v === 'bulk') return odBulk();
+  if (o.v === 'inv') return odInv();
+  if (o.v === 'user') return odUser();
+  var out = [header(D.od ? D.od.length + ' ta hisob' : 'Hisoblar', 'Odamlar')];
+  out.push(h('div', { class: 'grid', style: 'grid-template-columns:repeat(3,1fr);gap:8px' },
+    [['one', 'userplus', 'Bitta'], ['bulk', 'users', 'Ro\'yxat bilan'], ['inv', 'link', 'Havola']].map(function (b) {
+      return h('button', { class: 'btn2', style: 'flex-direction:column;gap:4px;height:auto;padding:10px 4px;font-size:13px', onclick: function () { haptic(); o.v = b[0]; render(); } }, ic(b[1], 20, 'var(--acc2)'), b[2]);
+    })));
+  if (!D.od) {  // eski usul: ro'yxat havolaga sig'maydi va shaxsiy ma'lumot — qidiruv chatda
+    var qi = h('input', { class: 'inp', placeholder: 'Ism yoki login', value: o.q, maxlength: '30', oninput: function (e) { o.q = e.target.value; } });
+    out.push(h('span', { class: 'lbl', style: 'margin-top:6px' }, 'Qidirish'), qi,
+      h('button', { class: 'btn', onclick: function () { if (ismT(o.q).length < 2) { toast('Kamida 2 harf yozing', true); return; } send({ a: 'od_qidir', q: ismT(o.q) }); } }, ic('search', 18), 'Chatda ko\'rsatish'),
+      h('span', { class: 'small mut' }, 'Natija chatda tugmalar bilan chiqadi: har bir odamga parol, rol, chiqarish, o\'chirish va taklif havolasi shu yerdan. To\'liq ro\'yxat ilovada faqat jonli usulda ko\'rinadi.'));
+    return out;
+  }
+  var cnt = function (r) { return D.od.filter(function (x) { return r === 'all' || x[2] === r; }).length; };
+  out.push(h('input', { class: 'inp', placeholder: 'Ism yoki login', value: o.q, 'aria-label': 'Qidirish', oninput: function (e) { o.q = e.target.value; var p = e.target.selectionStart; render(); var el = document.querySelector('.inp'); if (el) { el.focus(); el.setSelectionRange(p, p); } } }));
+  out.push(h('div', { class: 'chips' }, [['all', 'Hammasi'], ['foydalanuvchi', 'Xodim'], ['texnik', 'Texnik'], ['rahbar', 'Rahbar'], ['admin', 'Admin']].map(function (f) {
+    return h('button', { class: 'chip' + (o.f === f[0] ? ' on' : ''), onclick: function () { o.f = f[0]; render(); } }, f[1] + ' ' + cnt(f[0]));
+  })));
+  var q = o.q.toLowerCase();
+  var L = D.od.filter(function (x) { return (o.f === 'all' || x[2] === o.f) && (x[0] + ' ' + x[1]).toLowerCase().indexOf(q) >= 0; });
+  if (!L.length) out.push(h('div', { class: 'card empty' }, 'Hech kim topilmadi'));
+  L.forEach(function (x) {
+    out.push(h('button', { class: 'card row', style: 'border:none;text-align:left;color:var(--tx);gap:12px;padding:12px 14px;border-radius:16px', onclick: function () { haptic(); o.sel = x[1]; o.v = 'user'; render(); } },
+      odAv(x, 38), h('div', { class: 'col', style: 'gap:1px;flex:1;min-width:0' }, h('span', { style: 'font-size:14.5px;font-weight:600' }, x[0]), h('span', { class: 'small mut' }, x[1] + ' · ' + RN[x[2]])),
+      x[4] ? h('span', { class: 'small', style: 'color:var(--acc2)' }, 'havola') : h('span', { class: 'small', style: 'color:' + (x[3] ? 'var(--grn)' : 'var(--mut2)') }, x[3] ? '● botda' : '○ kirmagan')));
+  });
+  return out;
+}
+function odRolSeg(cur, list, set) {
+  return h('div', { class: 'seg', style: 'grid-template-columns:repeat(' + list.length + ',1fr)' }, list.map(function (r) {
+    return h('button', { class: cur === r ? 'on' : '', onclick: function () { haptic(); set(r); render(); } }, RN[r]);
+  }));
+}
+function odOne() {
+  var f = S.od.one;
+  var lg = h('b', null, f.ism.trim() ? loginTaxmin(f.ism) : '—');
+  return [odBack(), header('Login va parol o\'zi yaratiladi', 'Yangi foydalanuvchi'),
+    h('label', { class: 'col', style: 'gap:6px' }, h('span', { class: 'small mut' }, 'Ism familiya'),
+      h('input', { class: 'inp', id: 'odIsm', value: f.ism, maxlength: '60', placeholder: 'Dilshod Karimov', oninput: function (e) { f.ism = e.target.value; lg.textContent = f.ism.trim() ? loginTaxmin(f.ism) : '—'; } })),
+    h('span', { class: 'small mut' }, 'Login taxminan: ', lg, ' (band bo\'lsa, oxiriga raqam qo\'shiladi)'),
+    h('span', { class: 'small mut' }, 'Rol'), odRolSeg(f.r, ['foydalanuvchi', 'texnik', 'rahbar', 'admin'], function (r) { f.r = r; }),
+    h('div', { class: 'card small mut' }, 'Parol faqat sizga chatda keladi va 24 soatdan keyin o\'zi o\'chadi. Ilovada parol ko\'rinmaydi.' + (API ? '' : ' Qo\'shilganda ilova yopiladi.')),
+    h('button', { class: 'btn', onclick: function () {
+      var ism = ismT(f.ism); if (ism.length < 3) { toast('Ism familiyani yozing', true); return; }
+      var r = f.r;
+      var go2 = function () { S.od.one = { ism: '', r: 'foydalanuvchi' }; S.od.v = 'list'; send({ a: 'od_qosh', ism: ism, r: r }); };
+      if (r === 'admin') confirmBox(ism + ' ga ADMIN huquqi berilsinmi? U hamma narsani o\'zgartira oladi.', go2); else go2();
+    } }, ic('userplus', 18), 'Qo\'shish')];
+}
+function odBulkParse() {
+  var b = S.od.bulk, seen = {}, out = [], empty = 0, bor = {};
+  (D.od || []).forEach(function (x) { bor[x[0].toLowerCase()] = 1; });
+  String(b.txt).split('\n').forEach(function (s) {
+    s = ismT(s.split('\t')[0]);
+    if (!s) { empty++; return; }
+    var k = s.toLowerCase(), it = { ism: s, bad: s.length < 3 || /\d/.test(s), twice: !!seen[k], dup: !!bor[k] };
+    seen[k] = 1; out.push(it);
+  });
+  return { out: out.slice(0, 50), over: Math.max(0, out.length - 50), empty: empty };
+}
+function odBulk() {
+  var b = S.od.bulk, p = odBulkParse();
+  var ok = p.out.filter(function (o) { return !o.bad && !o.twice && (!o.dup || b.force[o.ism.toLowerCase()]); });
+  var list = h('div', { class: 'card col', style: 'gap:6px;font-size:13.5px' });
+  p.out.forEach(function (o) {
+    if (o.bad) list.appendChild(h('span', { style: 'color:var(--red2)' }, '✕ «' + o.ism + '» — ism emasga o\'xshaydi'));
+    else if (o.twice) list.appendChild(h('span', { style: 'color:var(--red2)' }, '✕ «' + o.ism + '» — ro\'yxatda ikki marta'));
+    else if (o.dup) {
+      var k = o.ism.toLowerCase();
+      list.appendChild(h('label', { class: 'row', style: 'color:var(--amb);gap:8px' }, h('input', { type: 'checkbox', checked: b.force[k] ? true : null, onchange: function (e) { b.force[k] = e.target.checked ? 1 : 0; render(); } }), '⚠ «' + o.ism + '» bazada bor — baribir qo\'shish'));
+    } else list.appendChild(h('span', { style: 'color:var(--grn)' }, '✓ ' + o.ism + '  → ' + loginTaxmin(o.ism)));
+  });
+  if (!p.out.length) list.appendChild(h('span', { class: 'mut' }, 'Ismlarni yozing yoki Excel\'dan nusxalab qo\'ying'));
+  if (p.empty) list.appendChild(h('span', { class: 'small mut' }, p.empty + ' ta bo\'sh qator tashlab yuborildi'));
+  if (p.over) list.appendChild(h('span', { class: 'small', style: 'color:var(--amb)' }, '50 tadan ortig\'i (' + p.over + ' ta) keyingi safar qo\'shiladi'));
+  if (!D.od && p.out.length) list.appendChild(h('label', { class: 'row small', style: 'gap:8px' }, h('input', { type: 'checkbox', checked: b.all ? true : null, onchange: function (e) { b.all = e.target.checked ? 1 : 0; } }), 'Bazada bor ism bo\'lsa ham qo\'shish (bot o\'zi tekshiradi)'));
+  var ta = h('textarea', { class: 'inp', style: 'height:140px', placeholder: 'Dilshod Karimov\nGulnoza Ergasheva\n…', 'aria-label': 'Ismlar ro\'yxati',
+    oninput: function (e) { b.txt = e.target.value; clearTimeout(S.odT); S.odT = setTimeout(function () { var pos = ta.selectionStart; render(); var t2 = document.querySelector('textarea.inp'); if (t2) { t2.focus(); t2.setSelectionRange(pos, pos); } }, 600); } }, b.txt);
+  return [odBack(), header('Har qatorga bitta ism', 'Ro\'yxat bilan qo\'shish'), ta,
+    h('span', { class: 'small mut' }, 'Hammasining roli'), odRolSeg(b.r, ['foydalanuvchi', 'texnik', 'rahbar'], function (r) { b.r = r; }),
+    list,
+    h('button', { class: 'btn', style: ok.length ? '' : 'opacity:.5', onclick: function () {
+      if (!ok.length) { toast('Qo\'shiladigan ism yo\'q', true); return; }
+      var names = ok.map(function (o) { return o.ism; });
+      var force = D.od ? names.filter(function (n) { return b.force[n.toLowerCase()]; }) : (b.all ? names : []);
+      confirmBox(names.length + ' ta ' + RN[b.r].toLowerCase() + ' qo\'shilsinmi?', function () {
+        var r = b.r; S.od.bulk = { txt: '', r: 'foydalanuvchi', force: {}, all: 0 }; S.od.v = 'list';
+        send({ a: 'od_royxat', r: r, x: names, f: force });
+      });
+    } }, ic('users', 18), ok.length + ' ta foydalanuvchini qo\'shish')];
+}
+function odInv() {
+  var out = [odBack(), header('Bir marta va 24 soat ishlaydi', 'Taklif havolasi')];
+  if (D.hv) {
+    var url = D.hv[1], box = h('div', { style: 'width:150px;height:150px;margin:0 auto;background:#fff;padding:8px;border-radius:10px' });
+    out.push(h('div', { class: 'card col', style: 'border:1px solid var(--acc);gap:10px' },
+      h('span', { class: 'small mut' }, (D.od || []).filter(function (x) { return x[1] === D.hv[0]; }).map(function (x) { return x[0]; })[0] || D.hv[0]),
+      h('span', { style: 'font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;color:var(--acc2)' }, url), box,
+      h('div', { class: 'grid', style: 'grid-template-columns:1fr 1fr;gap:8px' },
+        h('button', { class: 'btn2', onclick: function () { try { navigator.clipboard.writeText(url).then(function () { toast('Nusxalandi'); }, function () { toast('Chatdagi havolani nusxalang', true); }); } catch (e) { toast('Chatdagi havolani nusxalang', true); } } }, 'Nusxalash'),
+        h('button', { class: 'btn2', onclick: function () { send({ a: 'od_havola_bekor', l: D.hv[0] }); } }, 'Bekor qilish'))));
+    loadQr(function () { box.textContent = ''; new window.QRCode(box, { text: url, width: 134, height: 134, correctLevel: window.QRCode.CorrectLevel.M }); });
+  }
+  out.push(h('span', { class: 'small mut' }, 'Faqat xodim roli uchun. Havola chatga ham keladi — uni xodimga yuboring yoki QR\'ni ko\'rsating.'));
+  if (!D.od) {
+    out.push(h('div', { class: 'card small mut' }, 'Eski usulda: «Odamlar» → qidirish → chatdagi odam kartasidagi «🔗 Taklif havolasi» tugmasi.'));
+    return out;
+  }
+  var c = D.od.filter(function (x) { return x[2] === 'foydalanuvchi' && !x[3]; });
+  if (!c.length) out.push(h('div', { class: 'card empty' }, 'Hamma xodim botga kirgan'));
+  c.forEach(function (x) {
+    out.push(h('button', { class: 'btn2', onclick: function () { send({ a: 'od_havola', l: x[1] }); } }, ic('link', 18, 'var(--acc2)'), h('span', { style: 'flex:1;text-align:left' }, x[0]), h('span', { class: 'small mut' }, x[4] ? 'yangilash' : x[1])));
+  });
+  return out;
+}
+function odUser() {
+  var o = S.od, x = (D.od || []).filter(function (y) { return y[1] === o.sel; })[0];
+  if (!x) { o.v = 'list'; return rOdam(); }
+  var men = D.ml ? D.ml === x[1] : (D.u || '') === x[0];
+  var act = function (icn, col, label, fn, danger) {
+    return h('button', { class: 'btn2', style: danger ? 'color:var(--red2)' : '', onclick: fn }, ic(icn, 18, col), h('span', { style: 'flex:1;text-align:left' }, label));
+  };
+  var out = [odBack(), h('div', { class: 'row', style: 'gap:14px;margin:4px 0 8px' }, odAv(x, 54),
+    h('div', { class: 'col', style: 'gap:2px' }, h('span', { style: 'font-size:19px;font-weight:700' }, x[0]), h('span', { class: 'small mut' }, x[1] + ' · ' + RN[x[2]] + ' · ' + (x[3] ? 'botda' : 'hali kirmagan'))))];
+  out.push(act('key', 'var(--acc2)', 'Yangi parol berish', function () { confirmBox(x[0] + ' ga yangi parol berilsinmi? Eski parol ishlamay qoladi.', function () { send({ a: 'od_parol', l: x[1] }); }); }));
+  if (!men) {
+    out.push(h('span', { class: 'small mut', style: 'margin-top:4px' }, 'Rolni o\'zgartirish'));
+    out.push(odRolSeg(x[2], ['foydalanuvchi', 'texnik', 'rahbar', 'admin'], function (r) {
+      if (r === x[2]) return;
+      confirmBox(x[0] + ': ' + RN[x[2]] + ' → ' + RN[r] + '?' + (x[2] === 'texnik' ? ' Uning ochiq arizalari boshqa texnikka o\'tadi.' : ''), function () { send({ a: 'od_rol', l: x[1], r: r }); });
+    }));
+    if (x[2] === 'foydalanuvchi' && !x[3]) out.push(act('link', 'var(--acc2)', 'Taklif havolasi', function () { S.od.v = 'inv'; send({ a: 'od_havola', l: x[1] }); }));
+    if (x[3]) out.push(act('logout', 'var(--amb)', 'Botdan chiqarib yuborish', function () { confirmBox(x[0] + ' botdan chiqarilsinmi? Qayta login/parol bilan kiradi.', function () { send({ a: 'od_chiq', l: x[1] }); }); }));
+    out.push(act('trash', 'var(--red2)', 'Hisobni o\'chirish', function () { confirmBox(x[0] + ' hisobi o\'chirilsinmi? Eski arizalar va hisobotlar saqlanadi.', function () { o.v = 'list'; send({ a: 'od_ochir', l: x[1] }); }); }, true));
+  } else out.push(h('div', { class: 'card small mut' }, 'Bu — siz. O\'z rolingizni o\'zgartira, o\'zingizni chiqara yoki o\'chira olmaysiz.'));
+  return out;
 }
 function rTex() {
   var out = [header('Shu oy', 'Texniklar')];

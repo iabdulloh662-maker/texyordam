@@ -253,7 +253,8 @@ function vTexnik() {
   tabs([['tool', 'Ish'], ['queue', 'Navbat'], ['check', 'Vazifalar']]);
   return S.tab === 1 ? vNavbat() : S.tab === 2 ? vVazifa() : vIsh();
 }
-function vzSum() { var v = D.vz || []; return [v.filter(function (x) { return x.s === 'ok'; }).length, v.length]; }
+function arr(x) { return Array.isArray(x) ? x : []; }
+function vzSum() { var v = arr(D.vz); return [v.filter(function (x) { return x.s === 'ok'; }).length, v.length]; }
 function vIsh() {
   var h = [], s = vzSum();
   h.push('<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">' + esc(D.u) + ' · bugun ' + D.bugun + ' ish</span>' +
@@ -431,6 +432,7 @@ function render() {
   if (!D) h = '<div class="empty">Yuklanmoqda…</div>';
   else if (D.v === 'login') { tabsEl.style.display = 'none'; h = '<div class="card" style="text-align:center;align-items:center;padding:24px;margin-top:30px">' + ic('users', 30, 'var(--acc)') + '<b style="font-size:17px">Avval botga kiring</b><span class="sub" style="font-size:14px">Chatda /start yozing va login-parolingizni kiriting (yoki admin bergan havolani bosing).</span></div>'; }
   else if (D.v === 'aloqa') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px">' + ERR.net + '<button class="btn2" data-a="qayta">Qayta urinish</button></div>'; }
+  else if (D.v === 'eskibot') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;gap:10px"><b style="font-size:17px">Bot eski versiyada</b><span class="sub" style="font-size:14px">Ilova yangilangan, lekin shu botning papkasidagi <b>bot.py</b> hali eski. Admin yangi bot.py ni qo\'yib, botni qayta ishga tushirishi kerak.</span></div>'; }
   else if (D.v === 'tgsiz') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;text-align:center">Bu ilova Telegram ichida ochiladi.<br><span class="sub">Botdagi «📱 Ochish» yoki «Ilova» tugmasini bosing.</span></div>'; }
   else h = D.v === 'texnik' ? vTexnik() : D.v === 'rahbar' ? vRahbar() : vXodim();
   if (ESKI && D && D.g) h = (KORISH ? '<div class="card" style="flex-direction:row;gap:8px;align-items:center;background:var(--accbg);border-color:#B9D4EF;color:var(--acctx);font-size:13px;font-weight:600;padding:10px 12px">💻 Bu yerda faqat ko\'rish mumkin. Amal uchun telefonda chatdagi pastki tugmadan oching.</div>'
@@ -565,12 +567,15 @@ function boshlash() {
     tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined) ? window.Telegram.WebApp : null;
     inTg = !!(tg && tg.platform && tg.platform !== 'unknown' && tg.initData);
     if (!inTg && !ESKI) { D = { v: 'tgsiz' }; render(); return; }
-    try { tg.ready(); tg.expand(); } catch (e) {}
-    var dark = tg.colorScheme === 'dark'; document.documentElement.classList.toggle('dark', dark);
-    try { tg.setHeaderColor(dark ? '#0E141B' : '#F4F6F9'); tg.setBackgroundColor(dark ? '#0E141B' : '#F4F6F9'); } catch (e) {}
-    tg.onEvent('themeChanged', function () { document.documentElement.classList.toggle('dark', tg.colorScheme === 'dark'); });
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      var dark = tg.colorScheme === 'dark'; document.documentElement.classList.toggle('dark', dark);
+      try { tg.setHeaderColor(dark ? '#0E141B' : '#F4F6F9'); tg.setBackgroundColor(dark ? '#0E141B' : '#F4F6F9'); } catch (e) {}
+      try { tg.onEvent('themeChanged', function () { document.documentElement.classList.toggle('dark', tg.colorScheme === 'dark'); }); } catch (e) {}
+    }
     if (ESKI) {
       try { D = JSON.parse(b64d(HD)); } catch (e) { D = { v: 'aloqa' }; }
+      if (D && D.v !== 'aloqa' && !D.g) D = { v: 'eskibot' };  // bot.py hali almashtirilmagan
       KORISH = !inTg || !K1 || !tg.sendData || /tdesktop|web|weba|webk|macos/.test(tg.platform || '');
       render(); return;
     }

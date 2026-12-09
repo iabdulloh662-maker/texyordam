@@ -109,13 +109,16 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '09.12-4';
+var VERSIYA = '09.12-5';
+var QS = new URLSearchParams(location.search);
+var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
+if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
 var KORISH = false;  // eski usulda amal yuborib bo'lmaydigan holat (kompyuter/menyu tugmasi)
 function tgYukla(cb) {
   if (window.Telegram && window.Telegram.WebApp) { cb(); return; }
   var urin = 0, ok = false, fin = function () { if (!ok) { ok = true; cb(); } };
   var add = function (src) { var s = document.createElement('script'); s.src = src; s.onload = fin; s.onerror = function () { if (!urin++) add('https://telegram.org/js/telegram-web-app.js'); else fin(); }; document.head.appendChild(s); };
-  add('telegram-web-app.js'); setTimeout(fin, 12000);
+  add(APIQ || location.hostname.indexOf('github.io') >= 0 ? 'https://telegram.org/js/telegram-web-app.js' : 'telegram-web-app.js'); setTimeout(fin, 12000);
 }
 function haptic(k) { try { if (tg && tg.HapticFeedback) { if (k) tg.HapticFeedback.notificationOccurred(k); else tg.HapticFeedback.selectionChanged(); } } catch (e) {} }
 function ask(text, cb) { if (inTg && tg.showConfirm) tg.showConfirm(text, function (ok) { if (ok) cb(); }); else if (window.confirm(text)) cb(); }
@@ -129,11 +132,11 @@ var D = null, S = { tab: 0, t: -1, p: '', i: '', jq: -1, jx: '', js: 0, sheet: n
 function api(obj) {
   if (DEMO) return Promise.resolve(demoAmal(obj));
   obj.initData = tg ? tg.initData : ''; obj.v2 = 1;
-  return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj), cache: 'no-store' })
+  return fetch(APIQ ? APIQ + '/api?b=' + encodeURIComponent(BOTQ) : '/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj), cache: 'no-store' })
     .then(function (r) { return r.json().catch(function () { return { ok: false, err: 'net' }; }); })
     .catch(function () { return { ok: false, err: 'net' }; });
 }
-var ERR = { auth: 'Ilovani yopib, qayta oching.', kop: 'Juda ko\'p so\'rov — bir daqiqa kuting.', net: 'Bot bilan aloqa yo\'q. Bot ishlayaptimi?', xato: 'Botda xato. Qayta urinib ko\'ring.' };
+var ERR = { bot: 'Bot javob bermayapti — ishxona kompyuteri va bot oynasi yoqilganmi?', katta: 'Rasm juda katta — kamroq rasm bilan urinib ko\'ring.', auth: 'Ilovani yopib, qayta oching.', kop: 'Juda ko\'p so\'rov — bir daqiqa kuting.', net: 'Bot bilan aloqa yo\'q. Bot ishlayaptimi?', xato: 'Botda xato. Qayta urinib ko\'ring.' };
 function amal(obj, after) {
   if (ESKI && !DEMO) return eskiYubor(obj);
   if (S.busy) return; S.busy = true; app.style.opacity = '.6';
@@ -439,7 +442,7 @@ function vStiker() {
 function loadQr(cb) { if (window.QRCode) { cb(); return; } var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = cb; document.head.appendChild(s); }
 function rasmOl(file, cb) {
   var r = new FileReader();
-  r.onload = function () { var img = new Image(); img.onload = function () { var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.72)); }; img.onerror = function () { toast('Rasm o\'qilmadi', true); }; img.src = r.result; };
+  r.onload = function () { var img = new Image(); img.onload = function () { var k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.68)); }; img.onerror = function () { toast('Rasm o\'qilmadi', true); }; img.src = r.result; };
   r.readAsDataURL(file);
 }
 
@@ -449,7 +452,7 @@ function render() {
   if (STK) { tabsEl.style.display = 'none'; app.innerHTML = vStiker(); return; }
   if (!D) h = '<div class="empty">Yuklanmoqda…</div>';
   else if (D.v === 'login') { tabsEl.style.display = 'none'; h = '<div class="card" style="text-align:center;align-items:center;padding:24px;margin-top:30px">' + ic('users', 30, 'var(--acc)') + '<b style="font-size:17px">Avval botga kiring</b><span class="sub" style="font-size:14px">Chatda /start yozing va login-parolingizni kiriting (yoki admin bergan havolani bosing).</span></div>'; }
-  else if (D.v === 'aloqa') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px">' + ERR.net + '<button class="btn2" data-a="qayta">Qayta urinish</button></div>'; }
+  else if (D.v === 'aloqa') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px">' + (ERR[D.err] || ERR.net) + '<button class="btn2" data-a="qayta">Qayta urinish</button></div>'; }
   else if (D.v === 'eskibot') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;gap:10px"><b style="font-size:17px">Tugmadagi ma\'lumot eski</b><span class="sub" style="font-size:14px">Ilova yangilandi. «Yangilash» ni bosing — bot chatga yangi tugma yuboradi, keyin ilovani qayta oching.</span>' +
       (KORISH ? '<span class="sub" style="font-size:13px">Telefonda chatdagi pastki tugmadan oching.</span>' : '<button class="btn" data-a="eskiYangila">🔄 Yangilash</button>') +
       '<span class="sub" style="font-size:12px">Yangilashdan keyin ham shu yozuv chiqsa — bot papkasidagi bot.py eski, admin yangisini qo\'yishi kerak.</span></div>'; }
@@ -488,7 +491,7 @@ document.addEventListener('click', function (ev) {
     case 'yop': case 'yopFon': S.sheet = null; return render();
     case 'eskiYangila': return eskiYubor({ a: 'yangila' });
     case 'odBotdaQidir': return eskiYubor({ a: 'od_qidir', q: S.q });
-    case 'qayta': D = { v: 'yuklash' }; return boshlash();
+    case 'qayta': D = null; render(); return birinchiYukla();
     case 'joyOch': var j = D.joy; S.jq = j ? j[0] : -1; S.jx = j ? j[1] : ''; S.js = j ? j[2] : 0; S.sheet = 'joy'; return render();
     case 'scan': return scanQr();
     case 'joySaqla': if (S.jq < 0) return; var sn = document.getElementById('jsn'); if (sn) S.js = parseInt(sn.value, 10) || 0;
@@ -584,6 +587,9 @@ function demoAmal(o) {
 }
 
 // ---------- ishga tushirish
+function birinchiYukla() {
+  api({ a: 'snap' }).then(function (r) { if (r.ok && r.login) D = { v: 'login' }; else if (r.ok) D = r.d; else D = { v: r.err === 'auth' ? 'login' : 'aloqa', err: r.err }; render(); });
+}
 function boshlash() {
   if (STK) { render(); return; }
   if (DEMO) { D = demoData(DEMO); render(); return; }
@@ -611,8 +617,8 @@ function boshlash() {
       }
       render(); return;
     }
-    api({ a: 'snap' }).then(function (r) { if (r.ok && r.login) D = { v: 'login' }; else if (r.ok) D = r.d; else D = { v: r.err === 'net' ? 'aloqa' : 'login' }; render(); });
-    setInterval(function () { if (!document.hidden) yangila(); }, 20000);
+    birinchiYukla();
+    setInterval(function () { if (!document.hidden) yangila(); }, APIQ ? 25000 : 20000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) yangila(); });
   });
 }

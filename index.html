@@ -109,6 +109,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
+var VERSIYA = '09.12-4';
 var KORISH = false;  // eski usulda amal yuborib bo'lmaydigan holat (kompyuter/menyu tugmasi)
 function tgYukla(cb) {
   if (window.Telegram && window.Telegram.WebApp) { cb(); return; }
@@ -150,6 +151,12 @@ function amal(obj, after) {
     if (after && !bad) after();
     render();
   });
+}
+function korishSabab() {
+  if (!tg || !tg.platform || tg.platform === 'unknown') return 'Telegram topilmadi';
+  if (!K1) return 'pastki tugmadan ochilmagan (' + tg.platform + ')';
+  if (typeof tg.sendData !== 'function') return 'sendData yo\'q (' + tg.platform + ')';
+  return tg.platform;
 }
 function eskiYozuv() {
   var yosh = D.ts ? Math.max(0, Math.round((Date.now() / 1000 - D.ts) / 60)) : 0, eski = yosh >= 3;
@@ -448,9 +455,9 @@ function render() {
       '<span class="sub" style="font-size:12px">Yangilashdan keyin ham shu yozuv chiqsa — bot papkasidagi bot.py eski, admin yangisini qo\'yishi kerak.</span></div>'; }
   else if (D.v === 'tgsiz') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;text-align:center">Bu ilova Telegram ichida ochiladi.<br><span class="sub">Botdagi «📱 Ochish» yoki «Ilova» tugmasini bosing.</span></div>'; }
   else h = D.v === 'texnik' ? vTexnik() : D.v === 'rahbar' ? vRahbar() : vXodim();
-  if (ESKI && D && D.g) h = (KORISH ? '<div class="card" style="flex-direction:row;gap:8px;align-items:center;background:var(--accbg);border-color:#B9D4EF;color:var(--acctx);font-size:13px;font-weight:600;padding:10px 12px">💻 Bu yerda faqat ko\'rish mumkin. Amal uchun telefonda chatdagi pastki tugmadan oching.</div>'
+  if (ESKI && D && D.g) h = (KORISH ? '<div class="card" style="flex-direction:row;gap:8px;align-items:center;background:var(--accbg);border-color:#B9D4EF;color:var(--acctx);font-size:13px;font-weight:600;padding:10px 12px">💻 Bu yerda faqat ko\'rish mumkin. Amal uchun chatdagi pastki tugmadan oching.<br><span style="font-weight:400;font-size:11px;opacity:.8">sabab: ' + korishSabab() + '</span></div>'
       : eskiYozuv()) + h;
-  app.innerHTML = h;
+  app.innerHTML = h + '<div style="text-align:center;font-size:11px;color:var(--mut);opacity:.6;padding:4px 0 0">v ' + VERSIYA + '</div>';
   var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, xq: sheetXonaQosh }[S.sheet];
   ov.innerHTML = sh ? '<div class="shade" data-a="yopFon"><div class="sheet" role="dialog">' + sh() + '</div></div>' : '';
 }

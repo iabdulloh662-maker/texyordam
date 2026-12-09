@@ -582,7 +582,8 @@ function boshlash() {
   if (DEMO) { D = demoData(DEMO); render(); return; }
   tgYukla(function () {
     tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined) ? window.Telegram.WebApp : null;
-    inTg = !!(tg && tg.platform && tg.platform !== 'unknown' && tg.initData);
+    // jonli usulda initData shart (bot tekshiradi); eski usulda pastki tugma initData bermaydi
+    inTg = !!(tg && tg.platform && tg.platform !== 'unknown' && (tg.initData || ESKI));
     if (!inTg && !ESKI) { D = { v: 'tgsiz' }; render(); return; }
     if (tg) {
       try { tg.ready(); tg.expand(); } catch (e) {}
@@ -591,7 +592,9 @@ function boshlash() {
       try { tg.onEvent('themeChanged', function () { document.documentElement.classList.toggle('dark', tg.colorScheme === 'dark'); }); } catch (e) {}
     }
     if (ESKI) {
-      KORISH = !inTg || !K1 || !tg.sendData;
+      // pastki tugmadan ochilganda Telegram initData bermaydi — shuning uchun faqat platforma va k=1 tekshiriladi
+      var tgBor = !!(tg && tg.platform && tg.platform !== 'unknown' && typeof tg.sendData === 'function');
+      KORISH = !tgBor || !K1;
       try { D = JSON.parse(b64d(HD)); } catch (e) { D = { v: 'aloqa' }; }
       if (D && D.v !== 'aloqa' && !D.g) D = { v: 'eskibot' };  // bot.py hali almashtirilmagan
       if (D && D.tz) {  // ixcham ma'lumotni ochish: tur raqami -> nomi
@@ -599,7 +602,6 @@ function boshlash() {
         D.kut = arr(D.kut).map(function (k) { return Array.isArray(k) ? { id: k[0], ty: tn(k[1]), jy: k[2], h: k[3], tx: k[4], m: k[5] } : k; });
         [D.bg].concat(arr(D.hp)).forEach(function (p) { if (p) p.ty = arr(p.ty).map(function (x) { return [tn(x[0]), x[1]]; }); });
       }
-      KORISH = !inTg || !K1 || !tg.sendData;  // pastki tugmadan ochilsa — telefonda ham, kompyuterda ham ishlaydi
       render(); return;
     }
     api({ a: 'snap' }).then(function (r) { if (r.ok && r.login) D = { v: 'login' }; else if (r.ok) D = r.d; else D = { v: r.err === 'net' ? 'aloqa' : 'login' }; render(); });

@@ -161,7 +161,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '10.12-1';
+var VERSIYA = '10.12-2';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -375,9 +375,10 @@ function vNavbat() {
   return h.join('');
 }
 var VC = { ok: 'var(--grn)', yaqin: '#D97706', otdi: 'var(--red)', bor: '#B8C4D2' };
+function vzBelgi(x) { return !x.m ? '' : x.m === 'sizga' ? ' · <b style="color:var(--acc)">sizga biriktirilgan</b>' : x.m === 'qism' ? ' · <b style="color:#B7700A">o\'z qismingiz</b>' : ' · 👤 ' + esc(x.m); }
 function vVazifa() {
   var s = vzSum(), v = D.vz || [], h = [];
-  h.push('<div style="display:flex;align-items:center;gap:16px">' + ring(s[0], s[1], 88) + '<div style="display:flex;flex-direction:column;gap:3px"><span class="sub">Hamma texniklar uchun umumiy</span><h1 class="g">Oylik vazifalar</h1></div></div>');
+  h.push('<div style="display:flex;align-items:center;gap:16px">' + ring(s[0], s[1], 88) + '<div style="display:flex;flex-direction:column;gap:3px"><span class="sub">Sizga tegishli vazifalar</span><h1 class="g">Oylik vazifalar</h1></div></div>');
   if (!v.length) h.push('<div class="card empty">Vazifalar ro\'yxati bo\'sh — rahbar yoki admin qo\'shadi.</div>');
   var cur = v.filter(function (x) { return x.i === S.vzI; })[0];
   if (cur && cur.s !== 'ok') {
@@ -387,7 +388,7 @@ function vVazifa() {
   }
   if (v.length) h.push('<div class="list">' + v.map(function (x) {
     var sub = x.s === 'ok' ? esc((x.kim || '') + (x.sana ? ' · ' + x.sana : '') + (x.nf ? ' · ' + x.nf + ' rasm' : '')) : x.s === 'otdi' ? 'muddati o\'tdi · ' + esc(x.md) + ' edi' : x.md ? esc(x.md) + ' gacha' : 'oy oxirigacha';
-    return '<div class="row"><span style="width:10px;height:36px;border-radius:5px;background:' + VC[x.s] + ';flex:none"></span><div style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600;' + (x.s === 'ok' ? 'color:var(--mut);text-decoration:line-through' : '') + '">' + esc(x.v) + '</b><span class="sub">' + sub + '</span></div>' + (x.s !== 'ok' && x.i !== S.vzI ? '<button class="tag t-acc" style="border:0;min-height:32px" data-a="vzOch" data-i="' + x.i + '">Bajarish</button>' : '') + '</div>';
+    return '<div class="row"><span style="width:10px;height:36px;border-radius:5px;background:' + VC[x.s] + ';flex:none"></span><div style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600;' + (x.s === 'ok' ? 'color:var(--mut);text-decoration:line-through' : '') + '">' + esc(x.v) + '</b><span class="sub">' + sub + vzBelgi(x) + '</span></div>' + (x.s !== 'ok' && x.i !== S.vzI ? '<button class="tag t-acc" style="border:0;min-height:32px" data-a="vzOch" data-i="' + x.i + '">Bajarish</button>' : '') + '</div>';
   }).join('') + '</div>');
   return h.join('');
 }
@@ -447,7 +448,7 @@ function vIshKeng() {
   h.push('<div class="ikki2"><div class="ust">' + chap + (D.ishda && arr(D.nav).length ? '<div class="lh"><span class="lbl">Navbatda · ' + D.nav.length + '</span></div><div class="list">' + D.nav.map(function (n) {
     return '<div class="row">' + tico(n.ty, 32) + '<div style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">' + esc(clean(n.ty)) + (n.iz ? ' · ' + esc(n.iz) : '') + '</b><span class="sub">' + esc(n.jy) + ' · ' + hm(n.m) + '</span></div>' + (!D.ish ? '<button class="btn2 acc" style="width:auto;min-height:36px" data-a="olaman" data-id="' + n.id + '">Olaman</button>' : '') + '</div>'; }).join('') + '</div>' : '') + '</div>');
   h.push('<div class="ust"><div class="lh"><span class="lbl">Oylik vazifalar · ' + s[0] + '/' + s[1] + '</span><button class="link" data-tab="2" style="min-height:0;padding:0">Hammasi ›</button></div>' + (v.length ? '<div class="list">' + v.map(function (x) {
-    var sub = x.s === 'ok' ? 'bajarildi' + (x.kim ? ' · ' + esc(x.kim) : '') : x.s === 'otdi' ? 'muddati o\'tdi' : x.md ? esc(x.md) + ' gacha' : 'oy oxirigacha';
+    var sub = (x.s === 'ok' ? 'bajarildi' + (x.kim ? ' · ' + esc(x.kim) : '') : x.s === 'otdi' ? 'muddati o\'tdi' : x.md ? esc(x.md) + ' gacha' : 'oy oxirigacha') + vzBelgi(x);
     return '<button class="row" data-tab="2" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left"><span style="width:9px;height:9px;border-radius:50%;background:' + VC[x.s] + ';flex:none"></span><span style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">' + esc(x.v) + '</b><span class="sub">' + sub + '</span></span></button>'; }).join('') + '</div>' : '<div class="card empty">Vazifalar ro\'yxati bo\'sh</div>') + '</div></div>');
   return h.join('');
 }
@@ -521,10 +522,11 @@ function vSozMenyu() {
     return '<button class="row" data-ad="' + r[0] + '" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left"><span class="ico" style="background:' + r[2] + '1F;color:' + r[2] + '">' + ic(r[1], 20) + '</span><span style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">' + r[3] + '</b><span class="sub">' + r[4] + '</span></span>' + ic('chev', 18, 'var(--mut)') + '</button>'; }).join('') + '</div>';
 }
 function vzMatn(v) { return (v[2] ? 'har ' + v[2] + ' kunda' : 'har oy') + (v[3] ? ' · ' + v[3] + '-sanagacha' : ''); }
+function vzKim(v) { return v[4] === 'bitta' ? '<span class="tag t-acc">👤 ' + esc(v[6] || 'mas\'ul yo\'q') + '</span>' : v[4] === 'har' ? '<span class="tag t-amb">' + esc(v[6] || 'har biri') + '</span>' : '<span class="tag">kim bajarsa</span>'; }
 function vVzTahrir() {
   var L = arr(D.vzl), h = [orqa('Sozlash'), '<h1 class="g">Oylik vazifalar</h1>'];
   h.push(L.length ? '<div class="list">' + L.map(function (v) {
-    return '<div class="row"><span style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">' + esc(v[1]) + '</b><span class="sub">' + esc(vzMatn(v)) + '</span></span>' +
+    return '<div class="row"><span style="flex:1;display:flex;flex-direction:column;gap:3px"><b style="font-weight:600">' + esc(v[1]) + '</b><span class="sub" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + esc(vzMatn(v)) + ' ' + vzKim(v) + '</span></span>' +
       '<button class="tag t-acc" style="border:0;min-height:34px;min-width:38px" data-a="vzEdit" data-i="' + v[0] + '" aria-label="Tahrirlash">' + ic('edit', 16) + '</button>' +
       '<button class="tag t-red" style="border:0;min-height:34px;min-width:38px" data-a="vzOchir" data-i="' + v[0] + '" aria-label="O\'chirish">' + ic('trash', 16) + '</button></div>'; }).join('') + '</div>' : '<div class="card empty">Hali vazifa yo\'q</div>');
   h.push('<div class="card"><span class="lbl">Yangi vazifa</span>' + vzForma('vzn', S.vzn || '', 'vzd') + '<button class="btn dark" data-a="vzQosh" style="min-height:48px;font-size:15px">' + ic('plus', 18) + 'Qo\'shish</button></div>');
@@ -532,7 +534,10 @@ function vVzTahrir() {
 }
 function vzForma(id, nom, did) {
   return '<input class="inp" id="' + id + '" maxlength="80" placeholder="Vazifa nomi" value="' + esc(nom) + '">' + seg([['oy', 'Har oy'], ['kun', 'Har N kunda']], S.vzT || 'oy', 'vzt') +
-    ((S.vzT === 'kun') ? '<div style="display:flex;align-items:center;gap:8px"><span class="sub">Har</span><input class="inp" id="' + did + '" inputmode="numeric" maxlength="3" style="width:90px" value="' + (S.vzD || 30) + '"><span class="sub">kunda</span></div>' : '');
+    ((S.vzT === 'kun') ? '<div style="display:flex;align-items:center;gap:8px"><span class="sub">Har</span><input class="inp" id="' + did + '" inputmode="numeric" maxlength="3" style="width:90px" value="' + (S.vzD || 30) + '"><span class="sub">kunda</span></div>' : '') +
+    '<span class="lbl">Kim bajaradi</span>' + seg([['u', 'Kim bajarsa'], ['bitta', 'Bitta texnik'], ['har', 'Har biri']], S.vzK || 'u', 'vzk') +
+    '<span class="sub">' + (S.vzK === 'bitta' ? 'Faqat shu texnik ko\'radi, eslatma unga boradi. U «ishda emas» bo\'lsa — hamma texniklarga.' : S.vzK === 'har' ? 'Har bir texnik o\'z qismini bajaradi. Hamma bajarmaguncha vazifa yopilmaydi.' : 'Hamma texnik ko\'radi, bittasi bajarsa yetarli.') + '</span>' +
+    (S.vzK === 'bitta' ? (arr(D.vztx).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + D.vztx.map(function (t) { return '<button class="tag ' + (S.vzM === t[0] ? 't-acc' : '') + '" style="border:' + (S.vzM === t[0] ? '2px solid var(--acc)' : '1px solid var(--line, #DDE3EA)') + ';min-height:36px;padding:0 12px;font-size:14px" data-vzm="' + esc(t[0]) + '">' + (S.vzM === t[0] ? '✓ ' : '') + esc(t[1]) + '</button>'; }).join('') + '</div>' : '<span class="sub" style="color:var(--red)">Hali texnik qo\'shilmagan</span>') : '');
 }
 function sheetVzEdit() {
   var v = arr(D.vzl).filter(function (x) { return x[0] === S.vzE; })[0]; if (!v) return '';
@@ -723,7 +728,7 @@ function nusxa(t) {
 function setTab(i) { S.tab = +i; S.od = null; S.ad = ''; window.scrollTo(0, 0); render(); }
 
 document.addEventListener('click', function (ev) {
-  var b = ev.target.closest('[data-a],[data-tab],[data-t],[data-p],[data-jq],[data-jx],[data-js],[data-per],[data-aud],[data-ad],[data-od],[data-odr],[data-nr],[data-xq],[data-copy],[data-kut],[data-aktx],[data-sz],[data-vzt]');
+  var b = ev.target.closest('[data-a],[data-tab],[data-t],[data-p],[data-jq],[data-jx],[data-js],[data-per],[data-aud],[data-ad],[data-od],[data-odr],[data-nr],[data-xq],[data-copy],[data-kut],[data-aktx],[data-sz],[data-vzt],[data-vzk],[data-vzm]');
   if (!b) return;
   var d = b.dataset, a = d.a, id = +(d.id || 0);
   if (a === 'yopFon' && ev.target !== b) return;
@@ -731,8 +736,9 @@ document.addEventListener('click', function (ev) {
   if (d.tab != null) return setTab(d.tab);
   if (d.kut != null) { S.ak = arr(D.kut).filter(function (k) { return String(k.id) === d.kut; })[0]; S.akTx = 0; S.sheet = 'ak'; return render(); }
   if (d.aktx != null) { S.akTx = +d.aktx; return render(); }
-  if (d.vzt != null) { var ed = S.sheet === 'vze', vi_ = document.getElementById(ed ? 'vze' : 'vzn'), dd = document.getElementById(ed ? 'vzde' : 'vzd');
-    if (vi_) { if (ed) S.vzEn = vi_.value; else S.vzn = vi_.value; } if (dd) S.vzD = parseInt(dd.value, 10) || S.vzD; S.vzT = d.vzt; return render(); }
+  if (d.vzt != null || d.vzk != null || d.vzm != null) { var ed = S.sheet === 'vze', vi_ = document.getElementById(ed ? 'vze' : 'vzn'), dd = document.getElementById(ed ? 'vzde' : 'vzd');
+    if (vi_) { if (ed) S.vzEn = vi_.value; else S.vzn = vi_.value; } if (dd) S.vzD = parseInt(dd.value, 10) || S.vzD;
+    if (d.vzt != null) S.vzT = d.vzt; if (d.vzk != null) S.vzK = d.vzk; if (d.vzm != null) S.vzM = d.vzm; return render(); }
   if (d.sz != null) { S.szO = S.szO || {}; var orig_ = null; sozQur().forEach(function (g) { arr(g[1]).forEach(function (y) { if (y[0] === d.sz) orig_ = y; }); });
     var v_ = +d.v; if (orig_ && orig_[3] === v_) delete S.szO[d.sz]; else S.szO[d.sz] = v_; return render(); }
   if (d.copy != null) { nusxa(d.copy); return; }
@@ -755,15 +761,17 @@ document.addEventListener('click', function (ev) {
     case 'akBer': if (!S.ak || !S.akTx) return; var tn_ = arr(D.tx).filter(function (t) { return t[3] === S.akTx; })[0];
       return ask('#' + S.ak.id + ' — ' + (tn_ ? tn_[0] : '') + 'ga berilsinmi?', function () { S.sheet = null; amal({ a: 'ak_ber', id: S.ak.id, t: S.akTx }); });
     case 'akBekor': if (!S.ak) return; return ask('Ariza #' + S.ak.id + ' bekor qilinsinmi? Xodimga xabar boradi.', function () { S.sheet = null; amal({ a: 'ak_bekor', id: S.ak.id }); });
-    case 'vzEdit': S.vzE = +d.i; S.vzEn = null; var ve_ = arr(D.vzl).filter(function (x) { return x[0] === S.vzE; })[0]; S.vzT = ve_ && ve_[2] ? 'kun' : 'oy'; S.vzD = ve_ && ve_[2] ? ve_[2] : 30; S.sheet = 'vze'; return render();
+    case 'vzEdit': S.vzE = +d.i; S.vzEn = null; var ve_ = arr(D.vzl).filter(function (x) { return x[0] === S.vzE; })[0]; S.vzT = ve_ && ve_[2] ? 'kun' : 'oy'; S.vzD = ve_ && ve_[2] ? ve_[2] : 30; S.vzK = (ve_ && ve_[4]) || 'u'; S.vzM = (ve_ && ve_[5]) || ''; S.sheet = 'vze'; return render();
     case 'vzOchir': var vo_ = arr(D.vzl).filter(function (x) { return x[0] === +d.i; })[0];
       return ask('«' + (vo_ ? vo_[1] : '') + '» o\'chirilsinmi?', function () { amal({ a: 'vz_ochir', id: +d.i }); });
     case 'vzQosh': case 'vzSaqla': var ed_ = a === 'vzSaqla', nm_ = (document.getElementById(ed_ ? 'vze' : 'vzn') || {}).value || '';
       nm_ = nm_.trim(); if (nm_.length < 3) return toast('Vazifa nomini yozing', true);
       var dd_ = S.vzT === 'kun' ? (parseInt((document.getElementById(ed_ ? 'vzde' : 'vzd') || {}).value, 10) || 0) : 0;
       if (S.vzT === 'kun' && (dd_ < 1 || dd_ > 366)) return toast('Kunlar soni 1–366', true);
-      if (ed_) { S.sheet = null; return amal({ a: 'vz_tahrir', id: S.vzE, n: nm_, d: dd_ }); }
-      return amal({ a: 'vz_qosh', n: nm_, d: dd_ }, function () { S.vzn = ''; S.vzT = 'oy'; });
+      var k_ = S.vzK === 'bitta' || S.vzK === 'har' ? S.vzK : '';
+      if (k_ === 'bitta' && !S.vzM) return toast('Texnikni tanlang', true);
+      if (ed_) { S.sheet = null; return amal({ a: 'vz_tahrir', id: S.vzE, n: nm_, d: dd_, k: k_, m: k_ === 'bitta' ? S.vzM : '' }); }
+      return amal({ a: 'vz_qosh', n: nm_, d: dd_, k: k_, m: k_ === 'bitta' ? S.vzM : '' }, function () { S.vzn = ''; S.vzT = 'oy'; S.vzK = 'u'; S.vzM = ''; });
     case 'szRoy': S.szK = d.k; S.sheet = 'szr'; return render();
     case 'szTay': S.sheet = 'szt'; return render();
     case 'szTaySaqla': var tl_ = arr(szO('TURLAR', D.tur || D.tz)), tm2 = {};
@@ -854,7 +862,7 @@ function demoData(v) {
     ish: { id: 58, ty: tur[0], iz: 'Yonmayapti', jy: '1-qavat, 204-xona, 21-joy', us: 'Ali Valiyev', ys: '14:02', h: 'jarayonda', m: 7, uz: 0 }, tox: [],
     nav: [{ id: 59, ty: tur[1], iz: "Internet yo'q", jy: '2-qavat, Katta zal, 33-joy', m: 31 }, { id: 60, ty: tur[2], iz: 'Mikrofon', jy: '3-qavat, 305-xona', m: 4 }],
     bos: [{ id: 57, ty: tur[4], jy: '1-qavat, 15-joy', tx: 'Jasur Qodirov', m: 9 }],
-    vz: [{ v: 'UPS tekshiruvi', i: 1, s: 'yaqin', md: '10.12', qol: 3 }, { v: 'Server xonasini tekshirish', i: 2, s: 'otdi', md: '05.12', qol: -2 }, { v: 'Antivirus va yangilanishlar', i: 3, s: 'bor' }, { v: 'Kompyuterlarni tozalash', i: 4, s: 'ok', kim: 'Sardor', sana: '03.12', nf: 4 }, { v: 'Garnituralar', i: 5, s: 'ok', kim: 'Jasur', sana: '02.12', nf: 3 }, { v: 'Tarmoq kabellari', i: 6, s: 'ok', kim: 'Sardor', sana: '02.12', nf: 2 }] };
+    vz: [{ v: 'UPS tekshiruvi', i: 1, s: 'yaqin', md: '10.12', qol: 3, m: 'sizga' }, { v: 'Server xonasini tekshirish', i: 2, s: 'otdi', md: '05.12', qol: -2 }, { v: 'Antivirus va yangilanishlar', i: 3, s: 'bor' }, { v: 'Kompyuterlarni tozalash', i: 4, s: 'ok', kim: 'Sardor', sana: '03.12', nf: 4, m: 'qism' }, { v: 'Garnituralar', i: 5, s: 'ok', kim: 'Jasur', sana: '02.12', nf: 3 }, { v: 'Tarmoq kabellari', i: 6, s: 'ok', kim: 'Sardor', sana: '02.12', nf: 2 }] };
   if (v === 'rahbar' || v === 'admin') { var p = function (n, d, a, h) { return { n: n, d: d, avg: a, hal: h, ty: [[tur[0], Math.round(n * .38)], [tur[1], Math.round(n * .24)], [tur[2], Math.round(n * .2)], [tur[3], Math.round(n * .1)], [tur[4], Math.round(n * .05)]], jl: [['2-qavat, 204-xona, 21-joy', 4], ['1-qavat, 15-joy', 3]], tx: [['Sardor Rahimov', Math.round(d * .4), 14, 95], ['Jasur Qodirov', Math.round(d * .35), 19, 91], ['Otabek Toirov', Math.round(d * .25), 23, 86]] }; };
     var r = { v: 'rahbar', u: 'Administrator', b: '233-bino', sana: '7-dekabr', adm: v === 'admin' ? 1 : 0, bg: p(12, 9, 17, 92), hp: [p(71, 66, 27, 91), p(214, 201, 26, 92), p(198, 190, 29, 89)],
       aud: [['hamma', 'Hammaga'], ['texnik', 'Texniklarga'], ['foydalanuvchi', 'Xodimlarga']],
@@ -862,7 +870,7 @@ function demoData(v) {
       tx: [['Sardor Rahimov', 'band', 58, 801], ['Jasur Qodirov', 'bosh', 0, 802], ['Otabek Toirov', 'yoq', 0, 803]],
       q: q, xon: xon, joy: [1, '205', 10], tur: tur, tm: { '💻 Kompyuter': ['Yonmayapti', 'Qotib qoldi', 'Sekin ishlayapti', 'Monitor'] }, tun: 0, bot: 'cm_texyordam2_bot' };
     if (v === 'admin') { r.ml = 'admin'; r.odn = 6;
-      r.vzl = [[1, 'UPS tekshiruvi', 0, 10], [2, 'Server xonasini tekshirish', 0, 0], [3, 'Kompyuterlarni changdan tozalash', 90, 0], [4, 'Garnituralar', 0, 0], [5, 'Tarmoq kabellari', 0, 0]];
+      r.vzl = [[1, 'UPS tekshiruvi', 0, 10, 'bitta', 'jasur', 'Jasur Aliyev'], [2, 'Server xonasini tekshirish', 0, 0, '', '', ''], [3, 'Kompyuterlarni changdan tozalash', 90, 0, 'har', '', 'har biri: 1/3'], [4, 'Garnituralar', 0, 0, '', '', ''], [5, 'Tarmoq kabellari', 0, 0, 'bitta', 'sardor', 'Sardor Rahimov']]; r.vztx = [['jasur', 'Jasur Aliyev'], ['otabek', 'Otabek Yusupov'], ['sardor', 'Sardor Rahimov']];
       r.szv = { RASM_MAJBURIY: 1, BOSHLASH_DAQIQA: 10, KUTISH_DAQIQA: 15, KELDIMI_DAQIQA: 20, JARAYON_DAQIQA: 60, OTKAZISH_CHEGARA: 2, HAL_AVTO_DAQIQA: 60, HAL_ESLATMA_DAQIQA: 30, TINCH_BOSHI: 22, TINCH_OXIRI: 8, KUNLIK_SOAT: 20, ESLATMA_SOATI: 9, TAKROR_CHEGARA: 3 }; r.od = [['Administrator', 'admin', 'admin', 1, 0, 1], ['Malika Tursunova', 'malika', 'rahbar', 1, 0, 1], ['Sardor Rahimov', 'sardor', 'texnik', 1, 0, 2], ['Ali Valiyev', 'ali.v', 'foydalanuvchi', 1, 0, 2], ['Oka', 'oka', 'foydalanuvchi', 0, 1, 2], ['Bobur Karimov', 'bobur.k', 'foydalanuvchi', 0, 0, 0]]; }
     return r; }
   return { v: 'xodim', u: 'Ali Valiyev', b: '233-bino', bot: 'cm_texyordam2_bot', tel: '+998 90 000 00 00', q: q, xon: xon, joy: [0, '204-xona', 21], tur: tur,

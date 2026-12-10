@@ -76,7 +76,9 @@ nav.tabs .brand,nav.tabs .pastki{display:none}
  body.sayt .ikki{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:16px}
  body.sayt .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
  body.sayt .shade{align-items:center}
- body.sayt .sheet{max-width:560px;border-radius:24px;max-height:86vh}
+ body.sayt .sheet{max-width:560px;border-radius:24px;max-height:86vh;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+ .dark body.sayt .sheet{background:var(--card)}
+ .dark body.sayt .shade{background:rgba(5,9,14,.72)}
  body.sayt .sheet:before{display:none}
  body.sayt .btn{max-width:420px}body.sayt .sheet .btn,body.sayt .card .btn,body.sayt .kirish .btn{max-width:none}
 }
@@ -92,7 +94,8 @@ nav.tabs .ver{display:none}
 .uch,.ikki2{display:flex;flex-direction:column;gap:16px}.uch .ust,.ikki2 .ust{display:flex;flex-direction:column;gap:10px;min-width:0}
 .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .ustun{flex-direction:row;align-items:flex-end;gap:10px;height:170px;padding:16px 18px 10px}
-.ustun>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.ustun>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.ustun>div span{line-height:1.25}.ustun>div i{margin-bottom:4px}.ustun>div b{color:var(--tx);font-size:12.5px;line-height:1.2}.ustun .bu span{color:var(--blue);font-weight:600}
 .ustun i{display:block;width:100%;background:#C9D9F5;border-radius:6px 6px 2px 2px}.ustun .bu i{background:var(--blue)}
 @media (min-width:900px){
  body.sayt #app{max-width:none;margin:0 0 0 248px;padding:24px 32px 32px;gap:18px}
@@ -105,9 +108,11 @@ nav.tabs .ver{display:none}
  body.sayt.kir .kirish{margin-top:14vh}
  body.sayt .ikki2 .btn{max-width:none}
  body.sayt .stats{grid-template-columns:repeat(4,1fr);gap:16px}
- body.sayt .uch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(280px,1fr);align-items:start;gap:20px}
+ body.sayt .uch{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;gap:20px}
  body.sayt .ikki2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:start;gap:20px}
 }
+@media (min-width:1500px){body.sayt .uch{grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(300px,1fr)}}
+@media (min-width:900px) and (max-width:1199px){body.sayt .ikki2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:899px){body.sayt nav.tabs .pastki{display:flex;order:9}body.sayt nav.tabs .pastki .kim{display:none}body.sayt nav.tabs .pastki button{flex:1}}
 @media print{body{background:#fff}nav,.noprint{display:none!important}#app{padding:0;max-width:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -161,7 +166,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '10.12-2';
+var VERSIYA = '10.12-4';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -203,6 +208,7 @@ function amal(obj, after) {
   api(obj).then(function (r) {
     S.busy = false; app.style.opacity = '';
     if (!r.ok) { haptic('error'); toast(ERR[r.err] || ERR.xato, true); return; }
+    INP = {};   // amal bajarildi — formadagi eski matn qaytib chiqmasin
     if (r.login) { D = { v: 'login' }; render(); return; }
     if (r.err === 'kirish') { D = { v: 'kirish' }; S.sheet = null; render(); return; }
     if (r.d) D = r.d;
@@ -403,7 +409,7 @@ function sheetNuqta() {
   return h.join('');
 }
 function sheetTugat() {
-  return '<span class="g" style="font-size:20px">#' + (D.ish ? D.ish.id : '') + ' · ish rasmi</span><span class="sub">Bajarilgan ish rasmini qo\'shing — kanalga boradi</span><div style="display:flex;gap:8px">' + (S.f[0] ? '<img class="ph" src="' + S.f[0] + '" alt="Ish rasmi">' : '') + '<label class="addph" aria-label="Rasm qo\'shish">' + (S.f[0] ? '↻' : '+') + '<input type="file" accept="image/*" capture="environment" id="tgFile" style="display:none"></label></div><button class="btn grn" data-a="tugatYub"' + (S.f[0] ? '' : ' disabled') + '>' + ic('check', 18) + 'Yopish</button><button class="btn2" data-a="yop">Bekor</button>';
+  return '<span class="g" style="font-size:20px">#' + (D.ish ? D.ish.id : '') + ' · ish rasmi</span><span class="sub">Bajarilgan ish rasmini qo\'shing — kanalga boradi</span><div style="display:flex;gap:8px">' + (S.f[0] ? '<img class="ph" src="' + S.f[0] + '" alt="Ish rasmi">' : '') + '<label class="addph" aria-label="Rasm qo\'shish">' + (S.f[0] ? '↻' : '+') + '<input type="file" accept="image/*" capture="environment" id="tgFile" style="display:none"></label></div><button class="btn grn" data-a="tugatYub"' + (S.f[0] ? '' : ' disabled') + '>' + ic('check', 18) + (S.f[0] ? 'Yopish' : 'Avval rasm qo\'shing') + '</button><button class="btn2" data-a="yop">Bekor</button>';
 }
 
 
@@ -434,7 +440,7 @@ function vBugunKeng() {
   h.push('</div><div class="uch">');
   var k7 = arr(D.k7), mx = Math.max.apply(null, k7.map(function (x) { return x[1]; }).concat([1]));
   h.push('<div class="ust"><div class="lh"><span class="lbl">Oxirgi 7 kun</span><span class="sub">arizalar soni</span></div><div class="card ustun">' + (k7.length ? k7.map(function (x, i) {
-    return '<div class="' + (i === k7.length - 1 ? 'bu' : '') + '"><i style="height:' + Math.max(3, Math.round(x[1] / mx * 110)) + 'px"></i><span>' + (i === k7.length - 1 ? 'Bugun' : esc(x[0])) + ' · ' + x[1] + '</span></div>'; }).join('') : '<span class="sub">Ma\'lumot yo\'q</span>') + '</div></div>');
+    return '<div class="' + (i === k7.length - 1 ? 'bu' : '') + '"><i style="height:' + Math.max(3, Math.round(x[1] / mx * 110)) + 'px"></i><b>' + x[1] + '</b><span>' + (i === k7.length - 1 ? 'Bugun' : esc(x[0])) + '</span></div>'; }).join('') : '<span class="sub">Ma\'lumot yo\'q</span>') + '</div></div>');
   var tm = arr(oy.ty), tmx = tm.length ? tm[0][1] : 1;
   h.push('<div class="ust"><div class="lh"><span class="lbl">Ko\'p uchraydigan muammolar</span><span class="sub">shu oy</span></div><div class="card" style="gap:11px;padding:16px 18px">' + (tm.length ? tm.map(function (x) {
     return '<div style="display:grid;grid-template-columns:26px minmax(70px,120px) 1fr 34px;gap:10px;align-items:center">' + tico(x[0], 24) + '<span>' + esc(clean(x[0])) + '</span><div class="bar" style="height:8px"><i style="height:8px;width:' + Math.round(x[1] / tmx * 100) + '%;background:' + HUE[turK(x[0])] + '"></i></div><b style="text-align:right">' + x[1] + '</b></div>'; }).join('') : '<span class="sub">Shu oy hali ariza yo\'q</span>') + '</div></div>');
@@ -602,7 +608,7 @@ function vSozlash() {
   if (S.ad === 'vazifa') return vVzTahrir();
   if (S.ad === 'soz') return vSoz();
   if (S.ad === 'topish') return vTopish();
-  var h = [orqa('Sozlash'), '<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:3px"><span class="sub">' + (D.od || []).length + ' ta hisob · ' + esc(D.b) + '</span><h1 class="g">' + (S.ad === 'odam' ? 'Odamlar' : 'Xonalar va QR') + '</h1></div>' +
+  var h = [orqa('Sozlash'), '<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:3px"><span class="sub">' + (S.ad === 'odam' ? (D.od || []).length + ' ta hisob' : arr(D.xon).reduce(function (s, x) { return s + arr(x).length; }, 0) + ' xona · ' + arr(D.q).length + ' qavat') + ' · ' + esc(D.b) + '</span><h1 class="g">' + (S.ad === 'odam' ? 'Odamlar' : 'Xonalar va QR') + '</h1></div>' +
     (S.ad === 'odam' ? '<button class="btn dark" data-a="odQoshOch" style="width:auto;min-height:44px;padding:0 14px;font-size:14.5px">' + ic('plus', 18) + 'Odam</button>' : '<button class="btn dark" data-a="xonaQoshOch" style="width:auto;min-height:44px;padding:0 14px;font-size:14.5px">' + ic('plus', 18) + 'Xona</button>') + '</div>'];
   if (S.ad === 'xona') return h.concat(vXonalar()).join('');
   h.push('<div style="display:flex;gap:8px"><input class="inp" id="odq" placeholder="Ism yoki login" value="' + esc(S.q) + '" aria-label="Qidirish" style="flex:1"><button class="btn2 acc" data-a="odHammasi" style="width:auto;white-space:nowrap">' + ic('key', 18) + 'Login-parollar</button></div>');
@@ -699,6 +705,15 @@ function render() {
   app.innerHTML = h + '<div class="pver" style="text-align:center;font-size:11px;color:var(--mut);opacity:.6;padding:4px 0 0">v ' + VERSIYA + '</div>';
   var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, xq: sheetXonaQosh }[S.sheet];
   ov.innerHTML = sh ? '<div class="shade" data-a="yopFon"><div class="sheet" role="dialog">' + sh() + '</div></div>' : '';
+  inpTikla();
+}
+// Qayta chizishda (tugma bosilganda, rasm qo'shilganda) foydalanuvchi yozgan matn yo'qolmasin.
+// Boshqa oyna/bo'limga o'tilsa yoki amal bajarilsa — tozalanadi.
+var INP = {}, INPK = '';
+function inpTikla() {
+  var k = [D && D.v, S.tab, S.sheet, S.ad, S.od].join('|');
+  if (k !== INPK) { INPK = k; INP = {}; return; }
+  Object.keys(INP).forEach(function (id) { var el = document.getElementById(id); if (el && el.value !== INP[id]) el.value = INP[id]; });
 }
 function vKirish() {
   return '<div class="kirish"><div style="display:flex;align-items:center;gap:12px;justify-content:center">' + logo(52) +
@@ -845,6 +860,7 @@ document.addEventListener('click', function (ev) {
 document.addEventListener('submit', function (ev) { if (ev.target.id === 'kform') { ev.preventDefault(); kirish(); } });
 document.addEventListener('input', function (ev) {
   var t = ev.target;
+  if (t.id && t.id !== 'odq' && t.type !== 'file' && t.type !== 'password') INP[t.id] = t.value;
   if (t.id === 'iz') S.i = t.value;
   if (t.id === 'odq') { S.q = t.value; var p = t.selectionStart; render(); var el = document.getElementById('odq'); if (el) { el.focus(); el.setSelectionRange(p, p); } }
 });
@@ -858,13 +874,13 @@ document.addEventListener('change', function (ev) {
 function demoData(v) {
   var tur = ['💻 Kompyuter', '🌐 Internet / tarmoq', '🎧 Garnitura', '📞 Telefon / Protey', '🖨 Printer', '❓ Boshqa'], q = ['1-qavat', '2-qavat', '3-qavat', '4-qavat'];
   var xon = [[['Katta zal', 1, 14], ['204-xona', 15, 26], ['205-xona', 27, 40], ['Server xonasi', 0, 0]], [['Umumiy zal', 1, 30]], [], []];
-  if (v === 'texnik') return { v: 'texnik', u: 'Sardor Rahimov', b: '233-bino', ishda: 1, rasm: 0, bugun: 4, sab: ['🔩 Ehtiyot qism kutilmoqda', '👤 Boshqa mutaxassis kerak', '📝 Boshqa sabab'],
+  if (v === 'texnik') return { v: 'texnik', u: 'Sardor Rahimov', b: '233 ATC', ishda: 1, rasm: 0, bugun: 4, sab: ['🔩 Ehtiyot qism kutilmoqda', '👤 Boshqa mutaxassis kerak', '📝 Boshqa sabab'],
     ish: { id: 58, ty: tur[0], iz: 'Yonmayapti', jy: '1-qavat, 204-xona, 21-joy', us: 'Ali Valiyev', ys: '14:02', h: 'jarayonda', m: 7, uz: 0 }, tox: [],
     nav: [{ id: 59, ty: tur[1], iz: "Internet yo'q", jy: '2-qavat, Katta zal, 33-joy', m: 31 }, { id: 60, ty: tur[2], iz: 'Mikrofon', jy: '3-qavat, 305-xona', m: 4 }],
     bos: [{ id: 57, ty: tur[4], jy: '1-qavat, 15-joy', tx: 'Jasur Qodirov', m: 9 }],
     vz: [{ v: 'UPS tekshiruvi', i: 1, s: 'yaqin', md: '10.12', qol: 3, m: 'sizga' }, { v: 'Server xonasini tekshirish', i: 2, s: 'otdi', md: '05.12', qol: -2 }, { v: 'Antivirus va yangilanishlar', i: 3, s: 'bor' }, { v: 'Kompyuterlarni tozalash', i: 4, s: 'ok', kim: 'Sardor', sana: '03.12', nf: 4, m: 'qism' }, { v: 'Garnituralar', i: 5, s: 'ok', kim: 'Jasur', sana: '02.12', nf: 3 }, { v: 'Tarmoq kabellari', i: 6, s: 'ok', kim: 'Sardor', sana: '02.12', nf: 2 }] };
   if (v === 'rahbar' || v === 'admin') { var p = function (n, d, a, h) { return { n: n, d: d, avg: a, hal: h, ty: [[tur[0], Math.round(n * .38)], [tur[1], Math.round(n * .24)], [tur[2], Math.round(n * .2)], [tur[3], Math.round(n * .1)], [tur[4], Math.round(n * .05)]], jl: [['2-qavat, 204-xona, 21-joy', 4], ['1-qavat, 15-joy', 3]], tx: [['Sardor Rahimov', Math.round(d * .4), 14, 95], ['Jasur Qodirov', Math.round(d * .35), 19, 91], ['Otabek Toirov', Math.round(d * .25), 23, 86]] }; };
-    var r = { v: 'rahbar', u: 'Administrator', b: '233-bino', sana: '7-dekabr', adm: v === 'admin' ? 1 : 0, bg: p(12, 9, 17, 92), hp: [p(71, 66, 27, 91), p(214, 201, 26, 92), p(198, 190, 29, 89)],
+    var r = { v: 'rahbar', u: 'Administrator', b: '233 ATC', sana: '7-dekabr', adm: v === 'admin' ? 1 : 0, bg: p(12, 9, 17, 92), hp: [p(71, 66, 27, 91), p(214, 201, 26, 92), p(198, 190, 29, 89)],
       aud: [['hamma', 'Hammaga'], ['texnik', 'Texniklarga'], ['foydalanuvchi', 'Xodimlarga']],
       kut: [{ id: 56, ty: tur[1], iz: "Internet yo'q", jy: '2-qavat, Katta zal, 33-joy', h: 'yangi', tx: '', m: 1631, us: 'Ali Valiyev', ys: '08.12 10:14' }, { id: 58, ty: tur[0], iz: 'Yonmayapti', jy: '1-qavat, 204-xona, 21-joy', h: 'jarayonda', tx: 'Sardor', m: 7, us: 'Nodira K.', ys: '13:52' }, { id: 60, ty: tur[2], iz: 'Mikrofon', jy: '3-qavat, 305-xona', h: 'yangi', tx: '', m: 4, us: 'Bekzod T.', ys: '13:55' }],
       tx: [['Sardor Rahimov', 'band', 58, 801], ['Jasur Qodirov', 'bosh', 0, 802], ['Otabek Toirov', 'yoq', 0, 803]],
@@ -873,7 +889,7 @@ function demoData(v) {
       r.vzl = [[1, 'UPS tekshiruvi', 0, 10, 'bitta', 'jasur', 'Jasur Aliyev'], [2, 'Server xonasini tekshirish', 0, 0, '', '', ''], [3, 'Kompyuterlarni changdan tozalash', 90, 0, 'har', '', 'har biri: 1/3'], [4, 'Garnituralar', 0, 0, '', '', ''], [5, 'Tarmoq kabellari', 0, 0, 'bitta', 'sardor', 'Sardor Rahimov']]; r.vztx = [['jasur', 'Jasur Aliyev'], ['otabek', 'Otabek Yusupov'], ['sardor', 'Sardor Rahimov']];
       r.szv = { RASM_MAJBURIY: 1, BOSHLASH_DAQIQA: 10, KUTISH_DAQIQA: 15, KELDIMI_DAQIQA: 20, JARAYON_DAQIQA: 60, OTKAZISH_CHEGARA: 2, HAL_AVTO_DAQIQA: 60, HAL_ESLATMA_DAQIQA: 30, TINCH_BOSHI: 22, TINCH_OXIRI: 8, KUNLIK_SOAT: 20, ESLATMA_SOATI: 9, TAKROR_CHEGARA: 3 }; r.od = [['Administrator', 'admin', 'admin', 1, 0, 1], ['Malika Tursunova', 'malika', 'rahbar', 1, 0, 1], ['Sardor Rahimov', 'sardor', 'texnik', 1, 0, 2], ['Ali Valiyev', 'ali.v', 'foydalanuvchi', 1, 0, 2], ['Oka', 'oka', 'foydalanuvchi', 0, 1, 2], ['Bobur Karimov', 'bobur.k', 'foydalanuvchi', 0, 0, 0]]; }
     return r; }
-  return { v: 'xodim', u: 'Ali Valiyev', b: '233-bino', bot: 'cm_texyordam2_bot', tel: '+998 90 000 00 00', q: q, xon: xon, joy: [0, '204-xona', 21], tur: tur,
+  return { v: 'xodim', u: 'Ali Valiyev', b: '233 ATC', bot: 'cm_texyordam2_bot', tel: '+998 90 000 00 00', q: q, xon: xon, joy: [0, '204-xona', 21], tur: tur,
     tm: { '💻 Kompyuter': ['Yonmayapti', 'Qotib qoldi', 'Sekin ishlayapti', 'Monitor'], '🌐 Internet / tarmoq': ["Internet yo'q", 'Juda sekin'] }, tun: 0,
     ox: [[38, tur[2], '03.12', 'bajarildi'], [31, tur[1], '28.11', 'bajarildi']] };
 }

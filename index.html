@@ -2063,7 +2063,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '11.12-2';
+var VERSIYA = '11.12-3';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2325,7 +2325,7 @@ function sheetTugat() {
 // ---------- KENG EKRAN (lokal sayt, kompyuter)
 var KUN = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
 function tepa(title, sub, right) { return '<div class="tepa"><h1 class="g">' + esc(title) + '</h1><span class="sub">' + esc(sub || '') + '</span><span style="flex:1"></span>' + (right || '') + profil() + '</div>'; }
-function profil() { return SAYT ? '<span class="hbtn ik" title="' + esc(((D.sayt || {}).ism) || D.u || '') + '">' + ic('user', 17) + '</span>' : ''; }
+function profil() { return ''; }  // ism, rol va «Chiqish» chap menyuning pastida bor
 function kRow(k) {
   var c = k.h === 'yangi' ? (k.m >= 15 ? 't-red' : 't-amb') : 't-acc';
   return '<button class="row" data-kut="' + k.id + '" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left">' + tico(k.ty, 32) +
@@ -2338,7 +2338,7 @@ function statlar(L) {
 function vBugunKeng() {
   var b = D.bg, hp = arr(D.hp), oy = hp[1] || { ty: [], tx: [] }, kut = arr(D.kut), h = [];
   var yangi = kut.filter(function (k) { return k.h === 'yangi'; }), ish = kut.filter(function (k) { return k.h !== 'yangi'; });
-  h.push(tepa('Bugun', (D.sana || '') + (D.t ? ' · ' + D.t : ''), '<button class="hbtn" data-a="elonOch">' + ic('mega', 16) + 'E\'lon</button><button class="btn" data-tab="1" style="width:auto;min-height:38px;padding:0 16px;font-size:14px">' + ic('plus', 16) + 'Texnik chaqirish</button>'));
+  h.push(tepa('Bugun', (D.sana || '') + (D.t ? ' · ' + D.t : ''), '<button class="hbtn" data-a="elonOch">' + ic('mega', 16) + 'E\'lon</button>'));
   h.push(statlar([['Bugungi arizalar', b.n, 'today', 'bugun kelgan'], ['Bajarildi', b.d, 'trend', 'bugun yopilgan', 'var(--grn)'], ['O\'rtacha vaqt', b.d ? b.avg + ' daq' : '—', 'clock', 'ariza boshidan oxirigacha'], ['Hozir ochiq', kut.length, 'sos', 'navbatda va ishda', kut.length ? 'var(--amb)' : '']]));
   h.push('<div class="uch">');
   h.push('<div class="ust"><div class="lh"><span class="lbl">Kutayotganlar · ' + yangi.length + '</span><span class="sub">kutish vaqti</span></div>' +

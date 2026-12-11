@@ -2063,7 +2063,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '11.12-1';
+var VERSIYA = '11.12-2';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2654,6 +2654,7 @@ function render() {
   else if (D.v === 'eskibot') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;gap:10px"><b style="font-size:17px">Tugmadagi ma\'lumot eski</b><span class="sub" style="font-size:14px">Ilova yangilandi. «Yangilash» ni bosing — bot chatga yangi tugma yuboradi, keyin ilovani qayta oching.</span>' +
       (KORISH ? '<span class="sub" style="font-size:13px">Telefonda chatdagi pastki tugmadan oching.</span>' : '<button class="btn" data-a="eskiYangila">🔄 Yangilash</button>') +
       '<span class="sub" style="font-size:12px">Yangilashdan keyin ham shu yozuv chiqsa — bot papkasidagi bot.py eski, admin yangisini qo\'yishi kerak.</span></div>'; }
+  else if (D.v === 'eskirgan') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;gap:10px;text-align:center;align-items:center;padding:24px">' + ic('clock', 30, 'var(--amb)') + '<b style="font-size:17px">Bu tugma eskirgan</b><span class="sub" style="font-size:14px">Chatdagi eski xabar tugmasi o\'sha kungi ma\'lumotni ko\'rsatadi. Ilovani chap pastdagi «Ilova» tugmasidan oching — u doim yangi.</span>' + (KORISH ? '' : '<button class="btn2" data-a="eskiYangila">🔄 Yangilash</button>') + '</div>'; }
   else if (D.v === 'kirish') { tabsEl.style.display = 'none'; h = vKirish(); }
   else if (D.v === 'tgsiz') { tabsEl.style.display = 'none'; h = '<div class="card" style="margin-top:30px;text-align:center">Bu ilova Telegram ichida ochiladi.<br><span class="sub">Botdagi «📱 Ochish» yoki «Ilova» tugmasini bosing.</span></div>'; }
   else h = D.v === 'texnik' ? vTexnik() : D.v === 'rahbar' ? vRahbar() : vXodim();
@@ -2837,6 +2838,7 @@ document.addEventListener('change', function (ev) {
 // ---------- namuna (brauzerda ?demo=xodim|texnik|rahbar|admin)
 function demoData(v) {
   if (v === 'kirish') return { v: 'kirish' };
+  if (v === 'eskirgan') return { v: 'eskirgan' };
   var tur = ['💻 Kompyuter', '🌐 Internet / tarmoq', '🎧 Garnitura', '📞 Telefon / Protey', '🖨 Printer', '❓ Boshqa'], q = ['1-qavat', '2-qavat', '3-qavat', '4-qavat'];
   var xon = [[['Katta zal', 1, 14], ['204-xona', 15, 26], ['205-xona', 27, 40], ['Server xonasi', 0, 0]], [['Umumiy zal', 1, 30]], [], []];
   if (v === 'texnik') return { v: 'texnik', u: 'Sardor Rahimov', b: '233 ATC', ishda: 1, rasm: 0, bugun: 4, sab: ['🔩 Ehtiyot qism kutilmoqda', '👤 Boshqa mutaxassis kerak', '📝 Boshqa sabab'],
@@ -2910,6 +2912,7 @@ function boshlash() {
       KORISH = !tgBor || !K1;
       try { D = JSON.parse(b64d(HD)); } catch (e) { D = { v: 'aloqa' }; }
       if (D && D.v !== 'aloqa' && !D.g) D = { v: 'eskibot' };  // bot.py hali almashtirilmagan
+      if (D && D.g && D.ts && Date.now() / 1000 - D.ts > 3600) D = { v: 'eskirgan' };  // chatdagi eski xabar tugmasi: eski raqamlarni ko'rsatmaymiz
       qrTab();
       if (D && D.tz) {  // ixcham ma'lumotni ochish: tur raqami -> nomi
         var tn = function (x) { return typeof x === 'number' ? (D.tz[x] || '') : x; };

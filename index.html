@@ -2042,6 +2042,217 @@ body.sayt.kir.dark #kform.card {
   }
 }
 
+
+/* tuzatish 5 (Gemini): tepa o'ngdagi profil menyusi */
+/* === Profile dropdown menu (.prof / .pmenu) & sidebar .sig bottom push === */
+@keyframes pmDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.prof {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.prof-b {
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface-strong) !important;
+  color: var(--tx) !important;
+  box-shadow: var(--shadow) !important;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.prof-b:hover {
+  border-color: var(--acc) !important;
+  background: var(--accbg) !important;
+  color: var(--acc) !important;
+}
+
+.prof-b.on {
+  border-color: var(--acc) !important;
+  background: var(--accbg) !important;
+  color: var(--acc) !important;
+  box-shadow: 0 0 0 3px var(--accbg), var(--shadow) !important;
+}
+
+.pmenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(10, 24, 48, 0.18), var(--shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 30;
+  transform-origin: top right;
+  animation: pmDrop 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.dark .pmenu,
+.dark .pmenu {
+  box-shadow: 0 18px 44px rgba(2, 8, 20, 0.56), var(--shadow);
+}
+
+.pm-bosh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 11px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pm-bosh .av {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  flex: none;
+}
+
+.pm-kim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pm-kim b {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pm-kim small {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pm-kim .rol {
+  margin-top: 2px;
+}
+
+.pm-i {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.pm-i:hover {
+  background: var(--accbg);
+}
+
+.pm-i svg {
+  flex: none;
+  color: var(--mut);
+}
+
+.pm-i:hover svg {
+  color: var(--acc);
+}
+
+.pm-chiq {
+  color: var(--red);
+  margin-top: 4px;
+  padding-top: 4px;
+  height: 46px;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 10px 10px;
+}
+
+.pm-chiq svg {
+  color: var(--red);
+}
+
+.pm-chiq:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--red);
+}
+
+.pm-chiq:hover svg {
+  color: var(--red);
+}
+
+.pm-ver {
+  display: block;
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  color: var(--mut);
+  text-align: right;
+}
+
+/* Sidebar .sig pushed to the very bottom after .pastki removal */
+@media (min-width: 900px) {
+  body.sayt nav.tabs .sig {
+    order: 9 !important;
+    margin-top: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 10px 0 4px !important;
+    border-top: 1px solid var(--line) !important;
+    color: var(--mut) !important;
+    opacity: 0.22 !important;
+    pointer-events: none !important;
+  }
+
+  html.dark body.sayt nav.tabs .sig,
+  body.sayt.dark nav.tabs .sig {
+    opacity: 0.2 !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2092,7 +2303,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '11.12-4';
+var VERSIYA = '11.12-5';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2180,9 +2391,7 @@ function tabs(items) {
   var b = items.map(function (t, i) { return '<button data-tab="' + i + '" class="' + (S.tab === i ? 'on' : '') + '">' + ic(t[0], 22) + '<span>' + esc(t[1]) + '</span></button>'; }).join('');
   if (SAYT) {
     var si = D.sayt || {};
-    b = '<div class="brand">' + logo(38) + '<span style="display:flex;flex-direction:column;gap:1px"><span class="g">Texnik yordam</span><span>Uztelecom kontakt markazi</span><span style="display:flex;gap:6px;align-items:center;margin-top:5px">' + rolNishon() + '<span>' + esc(D.b || '') + '</span></span></span></div>' + b + '<div class="sig">' + ic('sig', 40) + '</div>' +
-      '<div class="pastki"><div class="kim">' + av(si.ism || D.u || '', '#7FB2FF', 34) + '<span><b>' + esc(si.ism || D.u || '') + '</b><small>' + esc(si.login || '') + '</small></span></div>' +
-      '<button class="mavzu" data-a="mavzu">' + (document.documentElement.classList.contains('dark') ? '☀<span>Kunduzgi rejim</span>' : '☾<span>Tungi rejim</span>') + '</button><button data-a="chiqish">' + ic('out', 20) + '<span>Chiqish</span></button><span class="ver">v ' + VERSIYA + '</span></div>';
+    b = '<div class="brand">' + logo(38) + '<span style="display:flex;flex-direction:column;gap:1px"><span class="g">Texnik yordam</span><span>Uztelecom kontakt markazi</span><span style="display:flex;gap:6px;align-items:center;margin-top:5px">' + rolNishon() + '<span>' + esc(D.b || '') + '</span></span></span></div>' + b + '<div class="sig">' + ic('sig', 40) + '</div>';  // ism, rejim, parol va «Chiqish» — tepa o'ngdagi profil menyusida
   }
   tabsEl.innerHTML = b;
 }
@@ -2354,7 +2563,27 @@ function sheetTugat() {
 // ---------- KENG EKRAN (lokal sayt, kompyuter)
 var KUN = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
 function tepa(title, sub, right) { return '<div class="tepa"><h1 class="g">' + esc(title) + '</h1><span class="sub">' + esc(sub || '') + '</span><span style="flex:1"></span>' + (right || '') + profil() + '</div>'; }
-function profil() { return ''; }  // ism, rol va «Chiqish» chap menyuning pastida bor
+function profil() {  // tepa o'ngdagi odamcha: ism, login, rol, parolni yangilash, kun/tun rejimi, chiqish (faqat saytda)
+  if (!SAYT) return '';
+  var si = D.sayt || {}, ism_ = si.ism || D.u || '', tun_ = document.documentElement.classList.contains('dark');
+  return '<div class="prof"><button class="hbtn ik prof-b' + (S.prof ? ' on' : '') + '" data-a="profOch" aria-label="Profil" aria-haspopup="menu" aria-expanded="' + (S.prof ? 'true' : 'false') + '">' + ic('user', 20) + '</button>' +
+    (S.prof ? '<div class="pmenu" role="menu"><div class="pm-bosh">' + av(ism_, '#7FB2FF', 40) + '<span class="pm-kim"><b>' + esc(ism_) + '</b><small>' + esc(si.login || '') + '</small>' + rolNishon() + '</span></div>' +
+      '<button class="pm-i" role="menuitem" data-a="parolOch">' + ic('key', 18) + '<span>Parolni yangilash</span></button>' +
+      '<button class="pm-i" role="menuitem" data-a="mavzu">' + (tun_ ? '☀<span>Kunduzgi rejim</span>' : '☾<span>Tungi rejim</span>') + '</button>' +
+      '<button class="pm-i pm-chiq" role="menuitem" data-a="chiqish">' + ic('out', 18) + '<span>Chiqish</span></button><span class="pm-ver">v ' + VERSIYA + '</span></div>' : '') + '</div>';
+}
+function profYop() {  // qayta chizmasdan yopish (yozilgan matnlar joyida qoladi)
+  S.prof = false; var m_ = document.querySelector('.pmenu'); if (m_) m_.remove();
+  document.querySelectorAll('.prof-b.on').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false'); });
+}
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.prof) profYop(); });
+function sheetParol() {
+  return '<span class="g" style="font-size:22px">Parolni yangilash</span><span class="sub">Yangi parol 6–64 belgi. Uni hech kimga aytmang — admin ham ko\'rmaydi.</span>' +
+    '<input class="inp" id="pe" type="password" autocomplete="current-password" maxlength="100" placeholder="Hozirgi parol" aria-label="Hozirgi parol">' +
+    '<input class="inp" id="py" type="password" autocomplete="new-password" maxlength="64" placeholder="Yangi parol" aria-label="Yangi parol">' +
+    '<input class="inp" id="py2" type="password" autocomplete="new-password" maxlength="64" placeholder="Yangi parolni takrorlang" aria-label="Yangi parolni takrorlang">' +
+    '<button class="btn" data-a="parolSaqla">' + ic('key', 18) + 'Saqlash</button><button class="btn2" data-a="yop">Bekor</button>';
+}
 function kRow(k) {
   var c = k.h === 'yangi' ? (k.m >= 15 ? 't-red' : 't-amb') : 't-acc';
   return '<button class="row" data-kut="' + k.id + '" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left">' + tico(k.ty, 32) +
@@ -2692,7 +2921,7 @@ function render() {
       : eskiYozuv()) + h;
   document.body.classList.toggle('kir', !D || tabsEl.style.display === 'none');
   app.innerHTML = h + '<div class="pver" style="text-align:center;font-size:11px;color:var(--mut);opacity:.6;padding:4px 0 0">v ' + VERSIYA + '</div>';
-  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, xq: sheetXonaQosh }[S.sheet];
+  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, xq: sheetXonaQosh, parol: sheetParol }[S.sheet];
   ov.innerHTML = sh ? '<div class="shade" data-a="yopFon"><div class="sheet" role="dialog">' + sh() + '</div></div>' : '';
   inpTikla();
 }
@@ -2734,6 +2963,7 @@ function setTab(i) { S.tab = +i; S.od = null; S.ad = ''; window.scrollTo(0, 0); 
 
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-a],[data-tab],[data-t],[data-p],[data-jq],[data-jx],[data-js],[data-per],[data-aud],[data-ad],[data-od],[data-odr],[data-nr],[data-xq],[data-copy],[data-kut],[data-aktx],[data-sz],[data-vzt],[data-vzk],[data-vzm]');
+  if (S.prof && !ev.target.closest('.pmenu') && !(b && b.dataset.a === 'profOch')) profYop();  // menyudan tashqariga bosilsa — yopiladi
   if (!b) return;
   var d = b.dataset, a = d.a, id = +(d.id || 0);
   if (a === 'yopFon' && ev.target !== b) return;
@@ -2823,7 +3053,22 @@ document.addEventListener('click', function (ev) {
     case 'koz': var kp_ = document.getElementById('kp'); if (kp_) kp_.type = kp_.type === 'password' ? 'text' : 'password'; return;
     case 'mavzu': var tun_ = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', tun_);
       try { localStorage.setItem('ty_mavzu', tun_ ? 'tun' : 'kun'); } catch (e) {} return render();
-    case 'chiqish': return ask('Saytdan chiqasizmi?', function () { saytPost('/sayt/chiqish').then(function () { D = { v: 'kirish' }; S = Object.assign(S, { tab: 0, sheet: null, od: null, ad: '' }); render(); }); });
+    case 'chiqish': profYop(); return ask('Saytdan chiqasizmi?', function () { saytPost('/sayt/chiqish').then(function () { D = { v: 'kirish' }; S = Object.assign(S, { tab: 0, sheet: null, od: null, ad: '', prof: false }); render(); }); });
+    case 'profOch': S.prof = !S.prof; return render();
+    case 'parolOch': S.prof = false; S.sheet = 'parol'; return render();
+    case 'parolSaqla': var pe_ = (document.getElementById('pe') || {}).value || '', py_ = (document.getElementById('py') || {}).value || '', py2_ = (document.getElementById('py2') || {}).value || '';
+      if (!pe_) return toast('Hozirgi parolni yozing', true);
+      if (py_.length < 6 || py_.length > 64) return toast('Yangi parol 6–64 belgi bo\'lsin', true);
+      if (py_ !== py2_) return toast('Yangi parollar bir xil emas', true);
+      if (py_ === pe_) return toast('Yangi parol hozirgisidan farq qilsin', true);
+      if (DEMO) { S.sheet = null; INP = {}; render(); return toast('✅ Parol yangilandi (namuna)'); }
+      if (S.busy) return; S.busy = true;
+      return saytPost('/sayt/parol', { eski: pe_, yangi: py_ }).then(function (r) {
+        S.busy = false;
+        if (r.ok) { S.sheet = null; INP = {}; render(); haptic('success'); return toast('✅ Parol yangilandi'); }
+        if (r.err === 'kirish') { D = { v: 'kirish' }; S.sheet = null; INP = {}; render(); return toast(ERR.kirish, true); }
+        haptic('error'); toast(r.msg || ERR[r.err] || ERR.xato, true);
+      });
     case 'odQoshOch': S.nism = ''; S.sheet = 'odq'; return render();
     case 'odQosh': var ni = document.getElementById('nism'); S.nism = ni ? ni.value.trim() : ''; if (S.nism.length < 3) return toast('Ism familiyani yozing', true);
       var go = function () { S.sheet = null; amal({ a: 'od_qosh', ism: S.nism, r: S.nr }); }; return S.nr === 'admin' ? ask(S.nism + ' ga ADMIN huquqi berilsinmi?', go) : go();

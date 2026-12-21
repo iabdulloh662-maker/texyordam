@@ -2303,7 +2303,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '11.12-5';
+var VERSIYA = '21.12-1';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2385,7 +2385,16 @@ function yangila() { if (S.sheet || S.busy || (D && D.v === 'kirish')) return; a
 // ---------- umumiy bloklar
 function rolNom() { return !D ? '' : D.v === 'texnik' ? 'TEXNIK' : D.v === 'rahbar' ? (D.adm ? 'ADMIN' : 'RAHBAR') : 'XODIM'; }
 function rolNishon() { return '<span class="rol">' + rolNom() + '</span>'; }
-function mhead() { return SAYT ? '' : '<div class="mhead">' + logo(36) + '<span style="display:flex;flex-direction:column;gap:3px"><b>Texnik yordam · Uztelecom</b><span style="display:flex;gap:6px;align-items:center">' + rolNishon() + '<span class="sub">' + esc(D.b || '') + '</span></span></span></div>'; }
+function mhead() { return SAYT ? '' : '<button class="mhead" data-a="mProf" aria-label="Profil va tizimdan chiqish" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">' + logo(36) + '<span style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0"><b>Texnik yordam · Uztelecom</b><span style="display:flex;gap:6px;align-items:center">' + rolNishon() + '<span class="sub">' + esc(D.b || '') + '</span></span></span>' + ic('chev', 20, 'var(--mut)') + '</button>'; }
+function sheetMProf() {  // mini app: profil, ko'rinish va tizimdan chiqish
+  var tun_ = document.documentElement.classList.contains('dark'), ism_ = D.u || '';
+  return '<div style="display:flex;align-items:center;gap:12px;padding:2px 2px 6px">' + av(ism_, '#1F6FEB', 48) + '<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><b style="font-size:17px">' + esc(ism_) + '</b>' + (D.ml ? '<span class="sub">login: ' + esc(D.ml) + '</span>' : '') + rolNishon() + '</span></div>' +
+    '<div class="list"><button class="row" data-a="mavzu" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;font:inherit;color:inherit"><span style="width:22px;display:flex;justify-content:center">' + ic(tun_ ? 'sun' : 'moon', 18, 'var(--mut)') + '</span><span style="flex:1">Ko\'rinish</span><span class="sub">' + (tun_ ? 'Tungi → kunduzgi' : 'Kunduzgi → tungi') + '</span></button>' +
+    '<div class="row"><span style="width:22px;text-align:center">' + ic('hash', 18, 'var(--mut)') + '</span><span style="flex:1">Versiya</span><span class="sub">' + VERSIYA + '</span></div></div>' +
+    '<button class="btn2" data-a="mChiqish" style="color:var(--red);border-color:var(--red);min-height:52px;font-size:16px">' + ic('out', 18) + 'Tizimdan chiqish</button>' +
+    '<span class="sub" style="text-align:center;font-size:12px">Chiqqandan keyin qayta kirish uchun botda /start bosib, login va parolni yozasiz</span>' +
+    '<button class="btn2" data-a="yop">Yopish</button>';
+}
 function tabs(items) {
   tabsEl.style.display = 'flex';
   var b = items.map(function (t, i) { return '<button data-tab="' + i + '" class="' + (S.tab === i ? 'on' : '') + '">' + ic(t[0], 22) + '<span>' + esc(t[1]) + '</span></button>'; }).join('');
@@ -2921,7 +2930,7 @@ function render() {
       : eskiYozuv()) + h;
   document.body.classList.toggle('kir', !D || tabsEl.style.display === 'none');
   app.innerHTML = h + '<div class="pver" style="text-align:center;font-size:11px;color:var(--mut);opacity:.6;padding:4px 0 0">v ' + VERSIYA + '</div>';
-  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, xq: sheetXonaQosh, parol: sheetParol }[S.sheet];
+  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, mprof: sheetMProf, xq: sheetXonaQosh, parol: sheetParol }[S.sheet];
   ov.innerHTML = sh ? '<div class="shade" data-a="yopFon"><div class="sheet" role="dialog">' + sh() + '</div></div>' : '';
   inpTikla();
 }
@@ -3055,6 +3064,9 @@ document.addEventListener('click', function (ev) {
       try { localStorage.setItem('ty_mavzu', tun_ ? 'tun' : 'kun'); } catch (e) {} return render();
     case 'chiqish': profYop(); return ask('Saytdan chiqasizmi?', function () { saytPost('/sayt/chiqish').then(function () { D = { v: 'kirish' }; S = Object.assign(S, { tab: 0, sheet: null, od: null, ad: '', prof: false }); render(); }); });
     case 'profOch': S.prof = !S.prof; return render();
+    case 'mProf': S.sheet = 'mprof'; return render();
+    case 'mChiqish': return ask('Tizimdan chiqasizmi? Telegram akkauntingiz bu hisobdan uziladi, qayta kirish uchun login va parol kerak bo\'ladi.', function () {
+      S.sheet = null; if (DEMO) { render(); return toast('🚪 Chiqildi (namuna)'); } amal({ a: 'chiqish' }); });
     case 'parolOch': S.prof = false; S.sheet = 'parol'; return render();
     case 'parolSaqla': var pe_ = (document.getElementById('pe') || {}).value || '', py_ = (document.getElementById('py') || {}).value || '', py2_ = (document.getElementById('py2') || {}).value || '';
       if (!pe_) return toast('Hozirgi parolni yozing', true);

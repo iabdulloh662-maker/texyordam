@@ -1775,6 +1775,7 @@ textarea.inp {
 }
 
 /* 7. .tgl switch: visible label text + pill switch */
+button.tgl{background:none!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;min-height:44px;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tgl {
   display: inline-flex !important;
   align-items: center !important;
@@ -2303,7 +2304,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '21.12-1';
+var VERSIYA = '21.12-2';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2559,7 +2560,9 @@ function sheetNuqta() {
   var h = ['<span class="g" style="font-size:20px">#' + a.id + ' · boshqa amallar</span>'];
   if (a.h === 'jarayonda') {
     h.push('<span class="lbl">Uzoq davom etadi</span><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + [1, 2, 4, 8].map(function (n) { return '<button class="btn2" data-a="uzoq" data-n="' + n + '">' + n + ' soat</button>'; }).join('') + '</div>');
-    h.push('<span class="lbl">To\'xtatish</span>' + (D.sab || []).map(function (s, i) { return '<button class="btn2" style="justify-content:flex-start" data-a="toxta" data-n="' + i + '">' + esc(s) + '</button>'; }).join(''));
+    var sabL_ = (D.sab || []), oxS_ = sabL_.length - 1;
+    h.push('<span class="lbl">To\'xtatish</span>' + sabL_.map(function (s, i) { return '<button class="btn2" style="justify-content:flex-start" data-a="' + (i === oxS_ ? 'toxtaYoz' : 'toxta') + '" data-n="' + i + '">' + esc(s) + '</button>'; }).join(''));
+    if (S.toxYoz) h.push('<label class="lbl" for="toxm">Sababni yozing</label><textarea id="toxm" class="inp" rows="2" maxlength="200" data-k="toxm" placeholder="Masalan: kabel almashtirish kerak, ertaga davom etaman" style="resize:none">' + esc(INP.toxm || '') + '</textarea><button class="btn" data-a="toxta" data-n="' + oxS_ + '">To\'xtatish</button>');
   }
   h.push('<button class="btn2 red" data-a="qaytar">Qila olmayman · boshqa texnikka</button><button class="btn2" data-a="yop">Yopish</button>');
   return h.join('');
@@ -3044,7 +3047,11 @@ document.addEventListener('click', function (ev) {
     case 'boshla': case 'olaman': case 'davom': return amal({ a: a, id: id });
     case 'nuqta': S.sheet = 'nuqta'; return render();
     case 'uzoq': S.sheet = null; return amal({ a: 'uzoq', id: D.ish.id, soat: +d.n });
-    case 'toxta': S.sheet = null; return amal({ a: 'toxta', id: D.ish.id, i: +d.n });
+    case 'toxtaYoz': S.toxYoz = !S.toxYoz; render(); setTimeout(function () { var t_ = document.getElementById('toxm'); if (t_) t_.focus(); }, 50); return;
+    case 'toxta':
+      var sab_ = D.sab || [], tm_ = '';
+      if (+d.n === sab_.length - 1) { tm_ = ((document.getElementById('toxm') || {}).value || INP.toxm || '').trim(); if (tm_.length < 3) { S.toxYoz = true; render(); return toast('Sababni yozing (kamida 3 harf)', true); } }
+      S.sheet = null; S.toxYoz = false; return amal({ a: 'toxta', id: D.ish.id, i: +d.n, t: tm_ });
     case 'qaytar': return ask('Arizani boshqa texnikka berasizmi?', function () { S.sheet = null; amal({ a: 'qaytar', id: D.ish.id }); });
     case 'tugat': if (ESKI) return ask('Ish bajarildimi? Rasm chatda so\'raladi.', function () { amal({ a: 'tugat', id: id }); });
       if (D.rasm) { S.f = []; S.sheet = 'tugat'; return render(); } return ask('Ish bajarildimi?', function () { amal({ a: 'tugat', id: id }); });

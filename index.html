@@ -2254,6 +2254,11 @@ html.dark .pmenu,
   }
 }
 
+
+/* 21.12-3: xabar pastda, sarlavhani yopmaydi */
+.toast{top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;background:#15803d!important;color:#fff!important;border-color:transparent!important}
+.toast.bad{background:#dc2626!important;color:#fff!important}
+button.tgl{padding:6px 4px!important}
 </style>
 </head>
 <body>
@@ -2304,7 +2309,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '21.12-2';
+var VERSIYA = '21.12-3';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2506,7 +2511,7 @@ function vzSum() { var v = arr(D.vz); return [v.filter(function (x) { return x.s
 function vIsh() { return SAYT ? vIshKeng() : vIshAsl(false); }
 function vIshAsl(keng) {
   var h = [], s = vzSum();
-  var tg_ = '<button data-a="' + (D.ishda ? 'ishOff' : 'ishOn') + '" class="tgl' + (D.ishda ? ' on' : '') + '" aria-pressed="' + !!D.ishda + '"><i></i>' + (D.ishda ? 'Ishdaman' : 'Ishda emas') + '<s></s></button>';
+  var tg_ = '<button data-a="' + (D.ishda ? 'ishOff' : 'ishOn') + '" class="tgl' + (D.ishda ? ' on' : '') + '" aria-pressed="' + !!D.ishda + '" aria-label="' + (D.ishda ? 'Ishdaman' : 'Ishda emas') + '" title="' + (D.ishda ? 'Ishdaman' : 'Ishda emas') + '"><i></i></button>';
   if (keng) h.push('<div class="tepa"><h1 class="g">Ish</h1><span class="sub">' + esc(D.u) + ' · bugun ' + D.bugun + ' ish</span><span style="flex:1"></span>' + tg_ + profil() + '</div>');
   else h.push('<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">' + esc(D.u) + ' · bugun ' + D.bugun + ' ish</span>' + tg_ + '</div>');
   if (!D.ishda) {
@@ -2524,7 +2529,7 @@ function vIshAsl(keng) {
     else jk += '<div class="hr"></div><div class="amallar"><button class="btn" data-a="boshla" data-id="' + a.id + '">' + ic('play', 18) + 'Boshladim</button><button class="btn2" data-a="qaytar">' + ic('undo', 17) + 'Qaytarish</button></div>';
     h.push(jk + '</div>');
   } else h.push('<div class="card empty">Hozir sizda ish yo\'q.<br>Yangi ariza kelsa, o\'zi beriladi va xabar keladi.' + (D.nav.length ? '<br><button class="link" data-tab="1">Navbatda ' + D.nav.length + ' ta ›</button>' : '') + '</div>');
-  (D.tox || []).forEach(function (t) { h.push('<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">To\'xtatilgan #' + t.id + ' · ' + esc(clean(t.ty)) + '</b><span class="sub">' + esc(t.jy) + ' · ' + esc(t.sb) + '</span></div><button class="btn2 acc" style="width:auto" data-a="davom" data-id="' + t.id + '">Davom</button></div>'); });
+  (D.tox || []).forEach(function (t) { h.push('<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1;display:flex;flex-direction:column"><b style="font-weight:600">To\'xtatilgan #' + t.id + ' · ' + esc(clean(t.ty)) + '</b><span class="sub">' + esc(t.jy) + '</span>' + (t.sb ? '<span class="sub" style="margin-top:6px">Sabab:</span><span style="font-size:14px;line-height:1.4;word-break:break-word;white-space:pre-wrap">' + esc(t.sb) + '</span>' : '') + '</div><button class="btn2 acc" style="width:auto" data-a="davom" data-id="' + t.id + '">Davom</button></div>'); });
   var nx = (D.vz || []).filter(function (x) { return x.s !== 'ok'; }).sort(function (x, y) { return (x.qol == null ? 99 : x.qol) - (y.qol == null ? 99 : y.qol); })[0];
   if (s[1] && !keng) h.push('<button class="card" data-tab="2" style="margin-top:auto;flex-direction:row;align-items:center;gap:14px;text-align:left">' + ring(s[0], s[1]) + '<span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">Oylik vazifalar</b><span class="sub" style="color:' + (nx && nx.s === 'otdi' ? 'var(--red)' : 'var(--amb)') + '">' + (nx ? esc(nx.v) + (nx.qol != null ? (nx.qol < 0 ? ' · muddati o\'tdi' : ' · ' + nx.qol + ' kun qoldi') : '') : 'hammasi bajarildi') + '</span></span><span style="color:var(--acc)">›</span></button>');
   return h.join('');

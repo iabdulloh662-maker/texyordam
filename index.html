@@ -2309,7 +2309,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '21.12-5';
+var VERSIYA = '21.12-6';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2793,7 +2793,7 @@ var SOZ_SON = ['KUNLIK_SOAT', 'KUTISH_DAQIQA', 'BOSHLASH_DAQIQA', 'KELDIMI_DAQIQ
 // Botdagi SOZLAMALAR bilan bir xil (nomi, turi, chegaralari) — bot faqat qiymatlarni yuboradi (szv)
 var SOZ_META = [['🛠 Arizalar', [['RASM_MAJBURIY', '📸 Ish rasmi majburiy', 'bool', 0, 1], ['BOSHLASH_DAQIQA', '▶️ Biriktirilgan arizani boshlash', 'son', 1, 120, 'daq'],
     ['KUTISH_DAQIQA', '⏰ Navbatda kutsa — hamma texniklarga', 'son', 0, 1440, 'daq'], ['KELDIMI_DAQIQA', '🙋 Xodimdan «texnik keldimi?»', 'son', 0, 240, 'daq'],
-    ['JARAYON_DAQIQA', '🛠 Yopilmasa eslatma', 'son', 0, 1440, 'daq'], ['OTKAZISH_CHEGARA', '⏭ 1 soatda o\'tkazsa — «ishda emas»', 'son', 0, 10, 'ta']]],
+    ['JARAYON_DAQIQA', '🛠 Yopilmasa eslatma', 'son', 0, 1440, 'daq'], ['OTKAZISH_CHEGARA', '⏭ Ketma-ket o\'tkazsa — «ishda emas»', 'son', 0, 10, 'ta']]],
   ['✅ Xodim tasdig\'i', [['HAL_AVTO_DAQIQA', '✅ Javob bermasa «hal bo\'ldi»', 'son', 5, 10080, 'daq'], ['HAL_ESLATMA_DAQIQA', '❓ «Hal bo\'ldimi?» eslatmasi', 'son', 0, 10080, 'daq']]],
   ['⏰ Vaqt va hisobot', [['TINCH_BOSHI', '🌙 Tinch soatlar boshi', 'soat', 0, 23], ['TINCH_OXIRI', '☀️ Tinch soatlar oxiri', 'soat', 0, 23], ['KUNLIK_SOAT', '🗓 Kunlik hisobot', 'soat', 0, 23],
     ['ESLATMA_SOATI', '📅 Vazifa eslatmalari', 'soat', 0, 23], ['TAKROR_CHEGARA', '🔁 Tez-tez buzilish: 30 kunda', 'son', 0, 50, 'ta']]],

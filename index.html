@@ -2309,7 +2309,7 @@ var DEMO = (location.search.match(/demo=(\w+)/) || [])[1];
 var STK = (location.hash.match(/[#&]stk=([^&]+)/) || [])[1];
 var HD = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];   // eski usul (GitHub Pages): ma'lumot havolada
 var ESKI = !!HD, K1 = /[#&]k=1/.test(location.hash);
-var VERSIYA = '21.12-3';
+var VERSIYA = '21.12-5';
 var QS = new URLSearchParams(location.search);
 var APIQ = (QS.get('api') || '').replace(/\/+$/, ''), BOTQ = QS.get('b') || '';  // oraliq xizmat (Cloudflare Worker)
 if (APIQ && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(APIQ) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(APIQ)) APIQ = '';
@@ -2360,6 +2360,8 @@ function amal(obj, after) {
     if (r.joy) S.sheet = 'joy';
     if (r.ak) { S.ak = r.ak; S.akTx = 0; S.sheet = 'ak'; }
     if (r.rasm) S.sheet = 'tugat';
+    if (r.ochiq && r.ochiq.length) { S.ochiq = r.ochiq; S.sheet = 'ishtug'; }
+    if (r.sor) { render(); ask('Ishni tugatasizmi? Yangi arizalar sizga kelmaydi.', function () { amal({ a: 'ishda', on: 0, qaror: 0 }); }); return; }
     var bad = r.msg && /^(Avval|Bu |Sizda|Muammo|Kamida|Rasm|Ism|Rol|Joy|Faqat|Oxirgi|O'z|Texnik o|Vazifa|E'lon|Xato|Ish rasmini|Xona|Qavat|Bir qavatda|Ariza topilmadi|Vazifa nomi|Bu vazifa)/.test(r.msg);
     toast(r.msg, bad); haptic(bad ? 'error' : 'success');
     if (after && !bad) after();
@@ -2478,6 +2480,15 @@ function vArizalarim() {
   if (D.ox && D.ox.length) h.push('<span style="font-size:16px;font-weight:600;margin-top:4px">Oldingi arizalar <span class="sub" style="font-size:15px">' + D.ox.length + '</span></span><div class="list">' + D.ox.map(function (x) { return '<div class="row" style="justify-content:space-between;gap:10px"><span style="display:flex;flex-direction:column"><b style="font-weight:600">#' + x[0] + ' · ' + esc(clean(x[1])) + '</b></span><span style="display:flex;gap:12px;align-items:center"><span class="tag ' + (x[3] === 'bajarildi' ? 't-grn' : '') + '">' + (x[3] === 'bajarildi' ? '✓ Bajarildi' : esc(x[3])) + '</span><span class="sub">' + esc(x[2]) + '</span></span></div>'; }).join('') + '</div>');
   return h.join('');
 }
+function sheetIshTug() {  // ishni tugatishdan oldin: ochiq arizalar bilan nima qilamiz
+  var o = S.ochiq || [];
+  return '<span class="g" style="font-size:21px">Sizda tugallanmagan ariza bor</span>' +
+    '<span class="sub">Ishni tugatishdan oldin u bilan nima qilamiz?</span>' +
+    o.map(function (x) { return '<div class="card" style="gap:2px"><b>' + (x[1] === 'toxtatilgan' ? 'To\'xtatilgan' : 'Jarayonda') + ' #' + x[0] + (x[2] ? ' · ' + esc(x[2]) : '') + '</b>' + (x[3] ? '<span class="sub">' + esc(x[3]) + '</span>' : '') + '</div>'; }).join('') +
+    '<button class="btn" data-a="ishKet1" style="min-height:52px">' + ic('chev', 18) + 'Boshqa texniklarga berish</button>' +
+    '<button class="btn2" data-a="ishKet0" style="min-height:52px">O\'zimda qolsin, keyin tugataman</button>' +
+    '<button class="btn2" data-a="ishQol" style="min-height:48px;border:0;background:none;color:var(--mut)">Ishda qolaman</button>';
+}
 function sheetJoy() {
   var qs = D.q || [], xs = (D.xon && S.jq >= 0 && D.xon[S.jq]) || [], cur = xs.filter(function (x) { return x[0] === S.jx; })[0];
   var h = ['<span class="g" style="font-size:21px">Joyni o\'zgartirish</span>'];
@@ -2515,8 +2526,7 @@ function vIshAsl(keng) {
   if (keng) h.push('<div class="tepa"><h1 class="g">Ish</h1><span class="sub">' + esc(D.u) + ' · bugun ' + D.bugun + ' ish</span><span style="flex:1"></span>' + tg_ + profil() + '</div>');
   else h.push('<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">' + esc(D.u) + ' · bugun ' + D.bugun + ' ish</span>' + tg_ + '</div>');
   if (!D.ishda) {
-    h.push('<div style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;margin:24px 0 6px"><span class="ring" style="width:88px;height:88px;background:var(--grnbg);color:var(--grn)">' + ic('play', 38) + '</span><span class="g" style="font-size:28px">Ishga keldingizmi?</span><span class="sub" style="font-size:14.5px;max-width:300px">Bosganingizdan keyin arizalar sizga avtomatik beriladi.</span></div>');
-    h.push('<button class="btn grn" data-a="ishOn" style="min-height:60px;font-size:18px">' + ic('play', 20) + 'Ishga keldim</button>');
+    h.push('<div class="card empty" style="gap:6px"><b style="font-weight:600;font-size:16px;color:var(--tx)">Siz hozir ishda emassiz</b><span>Ishga kelganingizda tepadagi dumaloq tugmani yoqing — arizalar sizga avtomatik beriladi.</span></div>');
     h.push('<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto"><div class="card" style="gap:0"><span class="g" style="font-size:26px;color:var(--red)">' + D.nav.length + '</span><span class="sub">navbatda kutmoqda</span></div><div class="card" style="gap:0"><span class="g" style="font-size:26px">' + s[0] + '/' + s[1] + '</span><span class="sub">oylik vazifalar</span></div></div>');
     return h.join('');
   }
@@ -2938,7 +2948,7 @@ function render() {
       : eskiYozuv()) + h;
   document.body.classList.toggle('kir', !D || tabsEl.style.display === 'none');
   app.innerHTML = h + '<div class="pver" style="text-align:center;font-size:11px;color:var(--mut);opacity:.6;padding:4px 0 0">v ' + VERSIYA + '</div>';
-  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, mprof: sheetMProf, xq: sheetXonaQosh, parol: sheetParol }[S.sheet];
+  var sh = { joy: sheetJoy, nuqta: sheetNuqta, tugat: sheetTugat, elon: sheetElon, ak: sheetAk, vze: sheetVzEdit, szr: sheetSzRoy, szt: sheetSzTay, odq: sheetOdQosh, kr: sheetKr, hv: sheetHv, mprof: sheetMProf, ishtug: sheetIshTug, xq: sheetXonaQosh, parol: sheetParol }[S.sheet];
   ov.innerHTML = sh ? '<div class="shade" data-a="yopFon"><div class="sheet" role="dialog">' + sh() + '</div></div>' : '';
   inpTikla();
 }
@@ -3048,7 +3058,10 @@ document.addEventListener('click', function (ev) {
     case 'hal1': return amal({ a: 'hal', id: id, ok: 1 });
     case 'hal0': return ask('Muammo hal bo\'lmadimi? Ariza qayta ochiladi.', function () { amal({ a: 'hal', id: id, ok: 0 }); });
     case 'ishOn': return amal({ a: 'ishda', on: 1 });
-    case 'ishOff': return ask('Ishni tugatasizmi? Yangi arizalar sizga kelmaydi.', function () { amal({ a: 'ishda', on: 0 }); });
+    case 'ishOff': return amal({ a: 'ishda', on: 0 });
+    case 'ishKet1': S.sheet = null; return amal({ a: 'ishda', on: 0, qaror: 1 });
+    case 'ishKet0': S.sheet = null; return amal({ a: 'ishda', on: 0, qaror: 0 });
+    case 'ishQol': S.sheet = null; S.ochiq = null; return render();
     case 'boshla': case 'olaman': case 'davom': return amal({ a: a, id: id });
     case 'nuqta': S.sheet = 'nuqta'; return render();
     case 'uzoq': S.sheet = null; return amal({ a: 'uzoq', id: D.ish.id, soat: +d.n });
